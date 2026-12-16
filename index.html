@@ -52,7 +52,7 @@ h2:first-child{margin-top:4px}
 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .row{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none;font:inherit;text-align:left;cursor:pointer;margin-bottom:10px}
 .row:hover{background:var(--soft)}
-.row b{display:block;font-weight:600;font-size:18px}.row span{color:var(--mute);font-size:15px}
+.row b{display:block;font-weight:600;font-size:18px;color:var(--ink)}.row span{color:var(--mute);font-size:15px}
 .row .ic{width:42px;height:42px;border-radius:8px;background:var(--soft);display:grid;place-items:center;color:var(--acc)}
 .row .go{margin-left:auto;color:var(--mute)}
 .co{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
@@ -73,11 +73,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:4px;border-radius:10px;margin-bottom:18px}
 .seg button{min-height:48px;border:0;border-radius:7px;background:transparent;color:var(--mute);font:600 17px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px #0002}
-.opts{display:grid;gap:8px;margin-bottom:8px}
-.opt{display:flex;align-items:center;min-height:52px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 17px "IBM Plex Sans",system-ui,sans-serif;text-align:left;cursor:pointer}
-.opt::after{content:"";margin-left:auto;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:none}
-.opt[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.opt[aria-pressed=true]::after{border:6px solid var(--acc)}
 ol{list-style:none;padding:0;margin:0 0 18px;counter-reset:s}
 ol li{counter-increment:s;display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 ol li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--acc)}
@@ -162,50 +157,83 @@ const ROBO=[
  ['danos','Daños al vehículo',['Copia del registro','Copia de la cédula verde','Lugar, fecha y hora del siniestro']]
 ];
 let sub='';
-// Formulario de choque: lo escrito queda guardado en el celular hasta que se envía
-const FOTOS_CHOQUE=['Copia del registro','Copia de la cédula verde','Fotografías del vehículo siniestrado'];
-const CH_KEYS=['lugar','fecha','hora','mec','t_nom','t_mar','t_mod','t_pat','t_cia'];
+// Formularios de siniestro: lo escrito queda guardado en el celular hasta que se envía.
+// Cada fila es un título de sección {h} o una lista de campos (dos campos = lado a lado).
+// Campo: k clave, l etiqueta, t tipo (text/date/time/area), req obligatorio, ph ayuda, up mayúsculas, list sugiere compañías.
+const LUGAR={k:'lugar',l:'Lugar',req:1,ph:'Calle y altura, o ruta y km'};
+const FECHA_HORA=[{k:'fecha',l:'Fecha',t:'date',req:1},{k:'hora',l:'Hora',t:'time',req:1}];
+const FORMS={
+ choque:{store:'choque',asunto:'un siniestro por choque',
+  rows:[{h:'Datos del siniestro'},[LUGAR],FECHA_HORA,
+   [{k:'mec',l:'Mecánica del siniestro',t:'area',req:1,ph:'Contá cómo fue el choque'}],
+   {h:'Datos del tercero'},
+   [{k:'t_nom',l:'Nombre y apellido',m:'Nombre'}],
+   [{k:'t_mar',l:'Marca'},{k:'t_mod',l:'Modelo'}],
+   [{k:'t_pat',l:'Patente',up:1}],
+   [{k:'t_cia',l:'Compañía',list:1}]],
+  fotos:['Copia del registro','Copia de la cédula verde','Fotografías del vehículo siniestrado'],
+  cierre:'Ahora te mando la copia del registro, la cédula verde y las fotos del vehículo.'},
+ total:{store:'robo-total',asunto:'un robo total del vehículo',
+  rows:[{h:'Datos del robo'},[LUGAR],FECHA_HORA],
+  fotos:['Denuncia policial','Copia del registro del conductor','Copia de la cédula verde'],
+  cierre:'Ahora te mando la denuncia policial, el registro del conductor y la cédula verde.'},
+ parcial:{store:'robo-parcial',asunto:'un robo parcial del vehículo',
+  rows:[{h:'Datos del robo'},[LUGAR],FECHA_HORA,
+   [{k:'falt',l:'¿Qué te robaron?',t:'area',req:1,ph:'Por ejemplo: rueda de auxilio, estéreo, espejo',m:'Faltante'}]],
+  fotos:['Denuncia policial','Copia del registro del conductor','Copia de la cédula verde','Fotografía del faltante'],
+  cierre:'Ahora te mando la denuncia policial, el registro del conductor, la cédula verde y la foto del faltante.'},
+ danos:{store:'robo-danos',asunto:'daños al vehículo',
+  rows:[{h:'Datos del siniestro'},[LUGAR],FECHA_HORA],
+  fotos:['Copia del registro','Copia de la cédula verde'],
+  cierre:'Ahora te mando la copia del registro y la cédula verde.'}
+};
 const pad=n=>String(n).padStart(2,'0');
 const hoy=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
 const ahora=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
-let ch={};try{ch=JSON.parse(localStorage.getItem('choque'))||{}}catch{}
-if(!ch.fecha)ch.fecha=hoy();if(!ch.hora)ch.hora=ahora();
-let chSent=false,chErr=false;
-const saveCh=()=>{try{localStorage.setItem('choque',JSON.stringify(ch))}catch{}};
-const fld=(k,label,type='text',extra='')=>`<label for="c-${k}">${label}</label>`+(type==='area'
- ?`<textarea id="c-${k}" data-ch="${k}" ${extra}>${esc(ch[k]||'')}</textarea>`
- :`<input id="c-${k}" data-ch="${k}" type="${type}" value="${esc(ch[k]||'')}" ${extra}>`);
-function choqueHTML(){
- if(chSent)return `
+const fresh=()=>({fecha:hoy(),hora:ahora()});
+const FS={};
+for(const k in FORMS){let d={};try{d=JSON.parse(localStorage.getItem(FORMS[k].store))||{}}catch{}
+ if(!d.fecha)d.fecha=hoy();if(!d.hora)d.hora=ahora();FS[k]={d,sent:false,err:false};}
+const saveF=k=>{try{localStorage.setItem(FORMS[k].store,JSON.stringify(FS[k].d))}catch{}};
+const fields=k=>FORMS[k].rows.filter(Array.isArray).flat();
+const vacio=(k,f)=>!String(FS[k].d[f.k]||'').trim();
+const lista=a=>a.map(f=>f.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' y $1');
+function fld(k,f){
+ const s=FS[k],val=esc(s.d[f.k]||''),id=`${k}-${f.k}`,t=f.t||'text';
+ const ex=(f.ph?` placeholder="${esc(f.ph)}"`:'')+(f.up?' autocapitalize="characters"':'')+(f.list?' list="cias-list"':'');
+ return `<div${s.err&&f.req&&vacio(k,f)?' class="bad"':''}><label for="${id}">${f.l}</label>`+(t==='area'
+  ?`<textarea id="${id}" data-f="${f.k}"${ex}>${val}</textarea>`
+  :`<input id="${id}" data-f="${f.k}" type="${t}" value="${val}" autocomplete="off"${ex}>`)+`</div>`;
+}
+function formHTML(k){
+ const F=FORMS[k],s=FS[k];
+ if(s.sent)return `
  <div class="done">${ic('check')}<div><b>Datos enviados</b><span>Ahora mandá estas fotos en el mismo chat:</span></div></div>
- <div class="checks">${FOTOS_CHOQUE.map((f,i)=>`<label class="chk"><input type="checkbox" id="f-${i}"><span>${f}</span></label>`).join('')}</div>
+ <div class="checks">${F.fotos.map((f,i)=>`<label class="chk"><input type="checkbox" id="${k}-foto-${i}"><span>${f}</span></label>`).join('')}</div>
  <a class="btn" href="https://wa.me/${WA}">${ic('chat')}Abrir el chat</a>
- <div class="gap"></div><button class="btn ghost" id="ch-new">Cargar otro siniestro</button>`;
- const falta=k=>chErr&&!String(ch[k]||'').trim()?' class="bad"':'';
+ <div class="gap"></div><button class="btn ghost" type="button" data-new="${k}">Cargar otro siniestro</button>`;
+ const req=fields(k).filter(f=>f.req).map(f=>f.l.toLowerCase());
  return `
- <form id="ch-form" novalidate>
- <h2>Datos del siniestro</h2>
- <div${falta('lugar')}>${fld('lugar','Lugar','text','placeholder="Calle y altura, o ruta y km" autocomplete="off"')}</div>
- <div class="two"><div${falta('fecha')}>${fld('fecha','Fecha','date')}</div><div${falta('hora')}>${fld('hora','Hora','time')}</div></div>
- <div${falta('mec')}>${fld('mec','Mecánica del siniestro','area','placeholder="Contá cómo fue el choque"')}</div>
- <h2>Datos del tercero</h2>
- ${fld('t_nom','Nombre y apellido','text','autocomplete="off"')}
- <div class="two"><div>${fld('t_mar','Marca','text','autocomplete="off"')}</div><div>${fld('t_mod','Modelo','text','autocomplete="off"')}</div></div>
- ${fld('t_pat','Patente','text','autocapitalize="characters" autocomplete="off"')}
- ${fld('t_cia','Compañía','text','list="cias-list" autocomplete="off"')}
+ <form data-form="${k}" novalidate>
+ ${F.rows.map(r=>r.h?`<h2>${r.h}</h2>`:r.length>1?`<div class="two">${r.map(f=>fld(k,f)).join('')}</div>`:fld(k,r[0])).join('')}
  <datalist id="cias-list">${CIAS.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
- ${chErr?`<p class="err">Completá lugar, fecha, hora y mecánica del siniestro.</p>`:''}
+ ${s.err?`<p class="err">Completá ${lista(req)}.</p>`:''}
  <div class="gap"></div><button class="btn" type="submit">${ic('chat')}Enviar por WhatsApp</button>
  </form>
- <p class="note">Después vas a mandar en el chat: ${FOTOS_CHOQUE.map(f=>f.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' y $1')}.</p>`;
+ <p class="note">Después vas a mandar en el chat: ${lista(F.fotos)}.</p>`;
 }
-function choqueMsg(){
- const v=k=>String(ch[k]||'').trim();
- const [y,m,d]=v('fecha').split('-');
- const t=[['Nombre',v('t_nom')],['Marca',v('t_mar')],['Modelo',v('t_mod')],['Patente',v('t_pat').toUpperCase()],['Compañía',v('t_cia')]].filter(x=>x[1]);
- return `Hola, quiero denunciar un siniestro por choque.\n\n*Lugar:* ${v('lugar')}\n*Fecha y hora:* ${d}/${m}/${y} ${v('hora')} h\n*Mecánica del siniestro:* ${v('mec')}`
-  +(t.length?`\n\n*Datos del tercero*\n${t.map(([a,b])=>`${a}: ${b}`).join('\n')}`:'')
-  +`\n\nAhora te mando la copia del registro, la cédula verde y las fotos del vehículo.`;
+function formMsg(k){
+ const F=FORMS[k],d=FS[k].d,v=f=>{const x=String(d[f.k]||'').trim();return f.up?x.toUpperCase():x};
+ const secs=[];let cur=null;
+ for(const r of F.rows){if(r.h){cur={h:r.h,lines:[]};secs.push(cur);continue}
+  const fh=r.find(f=>f.k==='fecha');
+  if(fh){const [y,m,dd]=v(fh).split('-');cur.lines.push(['Fecha',`${dd}/${m}/${y}`],['Hora',`${v(r[1])} h`]);continue}
+  for(const f of r){const x=v(f);if(x)cur.lines.push([f.m||f.l,x])}}
+ return `Hola, quiero denunciar ${F.asunto}.`
+  +secs.map((s,i)=>!s.lines.length?'':i===0
+   ?'\n\n'+s.lines.map(([a,b])=>`*${a}:* ${b}`).join('\n')
+   :`\n\n*${s.h}*\n`+s.lines.map(([a,b])=>`${a}: ${b}`).join('\n')).join('')
+  +`\n\n${F.cierre}`;
 }
 const docs=l=>`<h2>Documentación</h2><ol>${l.map(b=>`<li><div><b>${b}</b></div></li>`).join('')}</ol>`;
 
@@ -244,10 +272,10 @@ siniestros:()=>`
   <button id="t-choque" aria-pressed="${tipo==='choque'}">Choque</button>
   <button id="t-robo" aria-pressed="${tipo==='robo'}">Robo</button>
  </div>
- ${tipo==='choque'?choqueHTML():`
+ ${tipo==='choque'?formHTML('choque'):`
  <h2>¿Qué pasó?</h2>
- <div class="opts">${ROBO.map(([k,t])=>`<button class="opt" data-sub="${k}" aria-pressed="${sub===k}">${t}</button>`).join('')}</div>
- ${sub?docs(ROBO.find(r=>r[0]===sub)[2]):''}`}`,
+ ${ROBO.map(([k,t])=>`<a class="row" href="#robo-${k}"><span><b>${t}</b></span><span class="go">${ic('chev')}</span></a>`).join('')}`}`,
+robo:()=>FORMS[sub]?formHTML(sub):docs(ROBO.find(r=>r[0]===sub)[2]),
 contacto:()=>`
  <h2>Atención al asegurado</h2>
  <div class="co"><b>WhatsApp</b><div class="num">11 4992-7925</div><div class="meta">Lunes a viernes de 9 a 18 h</div>
@@ -260,37 +288,39 @@ contacto:()=>`
 
 const view=document.getElementById('view'),tabs=document.getElementById('tabs'),hdr=document.getElementById('top');
 function show(){
- const r=V[location.hash.slice(1)]?location.hash.slice(1):'inicio';
- const home=r==='inicio';
+ const h=location.hash.slice(1),rb=ROBO.find(x=>'robo-'+x[0]===h);
+ if(rb){sub=rb[0];tipo='robo';}
+ const r=rb?'robo':(V[h]&&h!=='robo'?h:'inicio');
+ const home=r==='inicio',tab=rb?'siniestros':r;
  hdr.className=home?'home':'';
  hdr.innerHTML=home
   ?`<span class="logo">${ic('shield')}</span><div><h1>${esc(PRODUCTOR)}</h1><small>Productor asesor de seguros</small></div>`
-  :`<a class="back" href="#inicio" aria-label="Volver al inicio">${ic('back')}</a><div><small>${esc(PRODUCTOR)}</small><h1>${TITLES[r]}</h1></div>`;
+  :`<a class="back" href="${rb?'#siniestros':'#inicio'}" aria-label="Volver">${ic('back')}</a><div><small>${rb?'Siniestros':esc(PRODUCTOR)}</small><h1>${rb?rb[1]:TITLES[r]}</h1></div>`;
  view.innerHTML=V[r]();
  tabs.hidden=home;
- tabs.innerHTML=TABS.map(([h,t,i])=>`<a href="#${h}"${h===r?' aria-current="page"':''}>${ic(i)}${t}</a>`).join('');
+ tabs.innerHTML=TABS.map(([k,t,i])=>`<a href="#${k}"${k===tab?' aria-current="page"':''}>${ic(i)}${t}</a>`).join('');
  window.scrollTo(0,0);
 }
 view.addEventListener('click',e=>{
  const b=e.target.closest('#t-choque,#t-robo');
  if(b){tipo=b.id.slice(2);show();}
- const o=e.target.closest('[data-sub]');
- if(o){sub=o.dataset.sub;show();}
  const p=e.target.closest('[data-pin]');
  if(p){const n=p.dataset.pin;pinned=pinned.includes(n)?pinned.filter(x=>x!==n):[...pinned,n];savePins();document.getElementById('cias').innerHTML=ciasHTML();}
- if(e.target.closest('#ch-new')){chSent=false;chErr=false;ch={fecha:hoy(),hora:ahora()};saveCh();show();}
+ const n=e.target.closest('[data-new]');
+ if(n){const k=n.dataset.new;FS[k]={d:fresh(),sent:false,err:false};saveF(k);show();}
 });
 view.addEventListener('input',e=>{
  if(e.target.id==='q'){q=e.target.value;document.getElementById('cias').innerHTML=ciasHTML();}
- const k=e.target.dataset.ch;
- if(k){ch[k]=e.target.value;saveCh();e.target.closest('.bad')?.classList.remove('bad');}
+ const f=e.target.dataset.f,fm=e.target.closest('[data-form]');
+ if(f&&fm){const k=fm.dataset.form;FS[k].d[f]=e.target.value;saveF(k);e.target.closest('.bad')?.classList.remove('bad');}
 });
 view.addEventListener('submit',e=>{
- if(e.target.id!=='ch-form')return;
+ const k=e.target.dataset.form;
+ if(!k)return;
  e.preventDefault();
- if(['lugar','fecha','hora','mec'].some(k=>!String(ch[k]||'').trim())){chErr=true;show();return;}
- const a=document.createElement('a');a.href=wa(choqueMsg());a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
- chSent=true;chErr=false;ch={fecha:hoy(),hora:ahora()};saveCh();show();
+ if(fields(k).some(f=>f.req&&vacio(k,f))){FS[k].err=true;show();return;}
+ const a=document.createElement('a');a.href=wa(formMsg(k));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+ FS[k]={d:fresh(),sent:true,err:false};saveF(k);show();
 });
 addEventListener('hashchange',show);
 show();
