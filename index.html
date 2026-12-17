@@ -141,6 +141,44 @@ nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px
 nav a[aria-current=page]{color:var(--ink);font-weight:600}
 nav a[aria-current=page] svg{color:var(--acc)}
 [hidden]{display:none!important}
+nav.onhome,nav .brand,nav .d-only{display:none}
+/* Versión compu: solo en pantallas grandes con mouse (en el celular no cambia nada) */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+ body{background:var(--soft)}
+ #app{max-width:none;display:grid;grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
+ nav,nav.onhome{grid-column:1;grid-row:1/3;position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;gap:4px;padding:24px 14px;border-top:0;border-right:1px solid var(--line);background:var(--bg)}
+ nav .brand{display:flex;align-items:center;gap:12px;padding:0 6px 22px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+ nav .brand .logo{width:44px;height:44px;border-radius:10px}
+ nav .brand .logo svg{width:24px;height:24px}
+ nav .brand b{display:block;font-size:16px;line-height:1.2;color:var(--ink)}
+ nav .brand small{display:block;font-size:13px;color:var(--mute)}
+ nav a,nav .d-only{display:flex;flex-direction:row;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;font-size:16px;color:var(--ink)}
+ nav a svg{color:var(--mute)}
+ nav a:hover{background:var(--soft)}
+ nav a[aria-current=page]{background:var(--soft)}
+ header{grid-column:2;padding:30px 40px 28px}
+ header h1{font-size:28px}
+ header.home{display:none}
+ .back.top{display:none}
+ .back{margin-left:-12px}
+ main{grid-column:2;width:100%;max-width:1160px;padding:32px 40px 56px}
+ main[data-r=siniestros],main[data-r=robo],main[data-r=contacto]{max-width:760px}
+ /* Inicio */
+ main[data-r=inicio]{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-content:start;padding-top:40px}
+ main[data-r=inicio] .sos{grid-row:1/3;margin:0;min-height:320px;padding:30px}
+ main[data-r=inicio] .sos b{font-size:34px}
+ main[data-r=inicio] .tile.wide{margin:0}
+ .sos:hover{filter:brightness(1.12)}
+ /* Auxilio: compañías en columnas */
+ .search{max-width:520px}
+ #cias{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:16px;align-items:start}
+ #cias h2,#cias .note{grid-column:1/-1}
+ /* Cerca: mapa grande a la izquierda y lista a la derecha */
+ .mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+ .map{height:calc(100vh - 330px);min-height:420px}
+ .mapgrid .places{max-height:calc(100vh - 270px);min-height:420px;overflow-y:auto}
+ .places li:hover{background:var(--soft)}
+}
 </style>
 </head>
 <body>
@@ -315,9 +353,10 @@ cerca:()=>`
  <div class="cats" id="cats">${catsHTML()}</div>
  <div class="mapbar"><span>Distancia</span>
   <div class="seg r3" role="group">${RADIOS.map(r=>`<button data-radio="${r}" aria-pressed="${r===M.radius}">${fmtKm(r)}</button>`).join('')}</div></div>
+ <div class="mapgrid"><div>
  <div id="map" class="map"></div>
  <div class="mapbar st"><span id="map-status">Cargando mapa…</span><button class="btn ghost sm" id="relocate" type="button">${ic('locate')}Actualizar</button></div>
- <ul id="places" class="places"></ul>`,
+ </div><ul id="places" class="places"></ul></div>`,
 auxilio:()=>`
  <div class="search">${ic('search')}<input id="q" type="search" placeholder="Buscar compañía" autocomplete="off" aria-label="Buscar compañía" value="${esc(q)}"></div>
  <div id="cias">${ciasHTML()}</div>`,
@@ -565,11 +604,14 @@ function show(){
  hdr.className=home?'home':'';
  hdr.innerHTML=home
   ?`<span class="logo">${ic('shield')}</span><div><h1>${esc(PRODUCTOR)}</h1><small>Productor asesor de seguros</small></div>`
-  :`<a class="back" href="${rb?'#siniestros':'#inicio'}" aria-label="Volver">${ic('back')}</a><div><small>${rb?'Siniestros':esc(PRODUCTOR)}</small><h1>${rb?rb[1]:TITLES[r]}</h1></div>`;
+  :`<a class="back${rb?'':' top'}" href="${rb?'#siniestros':'#inicio'}" aria-label="Volver">${ic('back')}</a><div><small>${rb?'Siniestros':esc(PRODUCTOR)}</small><h1>${rb?rb[1]:TITLES[r]}</h1></div>`;
  mapaStop();
  view.innerHTML=V[r]();
- tabs.hidden=home;
- tabs.innerHTML=TABS.map(([k,t,i])=>`<a href="#${k}"${k===tab?' aria-current="page"':''}>${ic(i)}${t}</a>`).join('');
+ view.dataset.r=r;
+ tabs.classList.toggle('onhome',home);
+ // En la compu la barra va a la izquierda, con la marca arriba y también "Inicio"
+ tabs.innerHTML=`<div class="brand"><span class="logo">${ic('shield')}</span><div><b>${esc(PRODUCTOR)}</b><small>Productor asesor de seguros</small></div></div>`
+  +[['inicio','Inicio','home'],...TABS].map(([k,t,i])=>`<a href="#${k}"${k==='inicio'?' class="d-only"':''}${k===tab?' aria-current="page"':''}>${ic(i)}${t}</a>`).join('');
  window.scrollTo(0,0);
  if(r==='cerca')mapaStart();
 }
