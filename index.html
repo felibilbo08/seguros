@@ -80,7 +80,14 @@ ol li b{display:block;font-weight:600}ol li span{color:var(--mute);font-size:14p
 .note{font-size:13px;color:var(--mute);margin:14px 4px}
 .alert{display:flex;gap:10px;padding:12px 14px;border-left:3px solid var(--red);background:var(--soft);border-radius:4px;font-size:14px;margin-bottom:16px}
 .alert svg{color:var(--red);width:20px;height:20px}
-label{display:block;font-size:15px;font-weight:500;margin:14px 0 6px}
+label,.lbl{display:block;font-size:15px;font-weight:500;margin:14px 0 6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;background:var(--soft);padding:4px;border-radius:10px}
+.opt{margin:0;position:relative}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:4px 8px;border-radius:7px;color:var(--mute);font-weight:600;line-height:1.2;cursor:pointer}
+.opt input:checked+span{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px #0002}
+.opt input:focus-visible+span{outline:2px solid var(--acc);outline-offset:-2px}
+.bad .lbl{color:var(--red)}.bad .opts{box-shadow:inset 0 0 0 1px var(--red)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .bad label{color:var(--red)}.bad input,.bad textarea{border-color:var(--red)}
 .err{color:var(--red);font-size:15px;margin:14px 0 0}
@@ -162,10 +169,10 @@ nav.onhome,nav .brand,nav .d-only{display:none}
  .back.top{display:none}
  .back{margin-left:-12px}
  main{grid-column:2;width:100%;max-width:1160px;padding:32px 40px 56px}
- main[data-r=siniestros],main[data-r=robo],main[data-r=contacto]{max-width:760px}
+ main[data-r=siniestros],main[data-r=robo],main[data-r=contacto],main[data-r=cotizar]{max-width:760px}
  /* Inicio */
  main[data-r=inicio]{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-content:start;padding-top:40px}
- main[data-r=inicio] .sos{grid-row:1/3;margin:0;min-height:320px;padding:30px}
+ main[data-r=inicio] .sos{grid-row:1/4;margin:0;min-height:320px;padding:30px}
  main[data-r=inicio] .sos b{font-size:34px}
  main[data-r=inicio] .tile.wide{margin:0}
  .sos:hover{filter:brightness(1.12)}
@@ -203,7 +210,7 @@ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 shield:'<path d="M12 2.5l8 3v6c0 5-3.5 8.3-8 10-4.5-1.7-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
 warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
 lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-car:'<path d="M5 16l1.5-5A2 2 0 0 1 8.4 9.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/>',
+car:'<path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M5.5 17v2.5M18.5 17v2.5"/><circle cx="7.5" cy="14" r=".6"/><circle cx="16.5" cy="14" r=".6"/>',
 near:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/>',
 tire:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.8"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
 fuel:'<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3.5 20h12M7.5 8h4"/><path d="M14 10h2a1 1 0 0 1 1 1v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',
@@ -269,7 +276,18 @@ const FORMS={
  danos:{store:'robo-danos',asunto:'daños al vehículo',
   rows:[{h:'Datos del siniestro'},[LUGAR],FECHA_HORA],
   fotos:['Copia del registro','Copia de la cédula verde'],
-  cierre:'Ahora te mando la copia del registro y la cédula verde.'}
+  cierre:'Ahora te mando la copia del registro y la cédula verde.'},
+ // Cotización: no lleva fotos. Campo 'opt' = botones para elegir una opción. e = cómo se nombra en el aviso de error.
+ cotizar:{store:'cotizar',intro:'Hola, quiero cotizar un seguro.',otro:'Cargar otra cotización',
+  rows:[{h:'Datos del vehículo'},
+   [{k:'marca',l:'Marca',req:1},{k:'modelo',l:'Modelo',req:1}],
+   [{k:'anio',l:'Año',req:1,num:4,ph:'Ej.: 2019'}],
+   [{k:'uso',l:'Uso',t:'opt',o:['Particular','Aplicación','Comercial'],req:1}],
+   [{k:'gnc',l:'¿Tiene GNC?',t:'opt',o:['Sí','No'],req:1,m:'GNC',e:'si tiene GNC'}],
+   [{k:'loc',l:'Localidad',req:1,m:'Localidad'}],
+   [{k:'dni',l:'DNI',req:1,num:10,e:'DNI'}],
+   [{k:'pago',l:'Forma de pago',t:'opt',o:['Tarjeta de crédito','CBU','Efectivo'],req:1}]],
+  fotos:[]}
 };
 const pad=n=>String(n).padStart(2,'0');
 const hoy=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
@@ -281,22 +299,24 @@ for(const k in FORMS){let d={};try{d=JSON.parse(localStorage.getItem(FORMS[k].st
 const saveF=k=>{try{localStorage.setItem(FORMS[k].store,JSON.stringify(FS[k].d))}catch{}};
 const fields=k=>FORMS[k].rows.filter(Array.isArray).flat();
 const vacio=(k,f)=>!String(FS[k].d[f.k]||'').trim();
-const lista=a=>a.map(f=>f.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' y $1');
+const lista=a=>a.join(', ').replace(/, ([^,]*)$/,' y $1');
 function fld(k,f){
- const s=FS[k],val=esc(s.d[f.k]||''),id=`${k}-${f.k}`,t=f.t||'text';
- const ex=(f.ph?` placeholder="${esc(f.ph)}"`:'')+(f.up?' autocapitalize="characters"':'')+(f.list?' list="cias-list"':'');
- return `<div${s.err&&f.req&&vacio(k,f)?' class="bad"':''}><label for="${id}">${f.l}</label>`+(t==='area'
+ const s=FS[k],val=esc(s.d[f.k]||''),id=`${k}-${f.k}`,t=f.t||'text',bad=s.err&&f.req&&vacio(k,f)?' class="bad"':'';
+ if(t==='opt')return `<div${bad}><span class="lbl" id="${id}">${f.l}</span><div class="opts" role="radiogroup" aria-labelledby="${id}">`
+  +f.o.map(o=>`<label class="opt"><input type="radio" name="${id}" data-f="${f.k}" value="${esc(o)}"${s.d[f.k]===o?' checked':''}><span>${o}</span></label>`).join('')+`</div></div>`;
+ const ex=(f.ph?` placeholder="${esc(f.ph)}"`:'')+(f.up?' autocapitalize="characters"':'')+(f.list?' list="cias-list"':'')+(f.num?` inputmode="numeric" maxlength="${f.num}"`:'');
+ return `<div${bad}><label for="${id}">${f.l}</label>`+(t==='area'
   ?`<textarea id="${id}" data-f="${f.k}"${ex}>${val}</textarea>`
   :`<input id="${id}" data-f="${f.k}" type="${t}" value="${val}" autocomplete="off"${ex}>`)+`</div>`;
 }
 function formHTML(k){
  const F=FORMS[k],s=FS[k];
  if(s.sent)return `
- <div class="done">${ic('check')}<div><b>Datos enviados</b><span>Ahora mandá estas fotos en el mismo chat:</span></div></div>
- <div class="checks">${F.fotos.map((f,i)=>`<label class="chk"><input type="checkbox" id="${k}-foto-${i}"><span>${f}</span></label>`).join('')}</div>
+ <div class="done">${ic('check')}<div><b>Datos enviados</b><span>${F.fotos.length?'Ahora mandá estas fotos en el mismo chat:':'Seguí la conversación en el chat.'}</span></div></div>
+ ${F.fotos.length?`<div class="checks">${F.fotos.map((f,i)=>`<label class="chk"><input type="checkbox" id="${k}-foto-${i}"><span>${f}</span></label>`).join('')}</div>`:''}
  <a class="btn" href="https://wa.me/${WA}">${ic('chat')}Abrir el chat</a>
- <div class="gap"></div><button class="btn ghost" type="button" data-new="${k}">Cargar otro siniestro</button>`;
- const req=fields(k).filter(f=>f.req).map(f=>f.l.toLowerCase());
+ <div class="gap"></div><button class="btn ghost" type="button" data-new="${k}">${F.otro||'Cargar otro siniestro'}</button>`;
+ const req=fields(k).filter(f=>f.req).map(f=>f.e||f.l.toLowerCase());
  return `
  <form data-form="${k}" novalidate>
  ${F.rows.map(r=>r.h?`<h2>${r.h}</h2>`:r.length>1?`<div class="two">${r.map(f=>fld(k,f)).join('')}</div>`:fld(k,r[0])).join('')}
@@ -304,7 +324,7 @@ function formHTML(k){
  ${s.err?`<p class="err">Completá ${lista(req)}.</p>`:''}
  <div class="gap"></div><button class="btn" type="submit">${ic('chat')}Enviar por WhatsApp</button>
  </form>
- <p class="note">Después vas a mandar en el chat: ${lista(F.fotos)}.</p>`;
+ ${F.fotos.length?`<p class="note">Después vas a mandar en el chat: ${lista(F.fotos.map(x=>x.toLowerCase()))}.</p>`:''}`;
 }
 function formMsg(k){
  const F=FORMS[k],d=FS[k].d,v=f=>{const x=String(d[f.k]||'').trim();return f.up?x.toUpperCase():x};
@@ -313,18 +333,18 @@ function formMsg(k){
   const fh=r.find(f=>f.k==='fecha');
   if(fh){const [y,m,dd]=v(fh).split('-');cur.lines.push(['Fecha',`${dd}/${m}/${y}`],['Hora',`${v(r[1])} h`]);continue}
   for(const f of r){const x=v(f);if(x)cur.lines.push([f.m||f.l,x])}}
- return `Hola, quiero denunciar ${F.asunto}.`
+ return (F.intro||`Hola, quiero denunciar ${F.asunto}.`)
   +secs.map((s,i)=>!s.lines.length?'':i===0
    ?'\n\n'+s.lines.map(([a,b])=>`*${a}:* ${b}`).join('\n')
    :`\n\n*${s.h}*\n`+s.lines.map(([a,b])=>`${a}: ${b}`).join('\n')).join('')
-  +`\n\n${F.cierre}`;
+  +(F.cierre?`\n\n${F.cierre}`:'');
 }
 const docs=l=>`<h2>Documentación</h2><ol>${l.map(b=>`<li><div><b>${b}</b></div></li>`).join('')}</ol>`;
 
 // Pendiente: nombre real del productor (y logo, si tiene)
 const PRODUCTOR='Nombre del productor';
 const TABS=[['auxilio','Auxilio','tow'],['siniestros','Siniestros','doc'],['cerca','Cerca','near'],['contacto','Contacto','chat']];
-const TITLES={auxilio:'Auxilio mecánico',siniestros:'Siniestros',cerca:'Cerca de mí',contacto:'Contacto'};
+const TITLES={auxilio:'Auxilio mecánico',siniestros:'Siniestros',cerca:'Cerca de mí',contacto:'Contacto',cotizar:'Cotizar un seguro'};
 let tipo='choque';
 const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -348,7 +368,9 @@ inicio:()=>`
   <a class="tile" href="#siniestros">${ic('doc')}<div><b>Siniestros</b><span>Choque o robo</span></div></a>
   <a class="tile" href="#contacto">${ic('chat')}<div><b>Contacto</b><span>Por WhatsApp</span></div></a>
  </div>
- <a class="tile wide" href="#cerca">${ic('near')}<div><b>Cerca de mí</b><span>Gomerías, estaciones de servicio y hospitales</span></div></a>`,
+ <a class="tile wide" href="#cerca">${ic('near')}<div><b>Cerca de mí</b><span>Gomerías, estaciones de servicio y hospitales</span></div></a>
+ <a class="tile wide" href="#cotizar">${ic('car')}<div><b>Cotizar un seguro</b><span>Por WhatsApp</span></div></a>`,
+cotizar:()=>formHTML('cotizar'),
 cerca:()=>`
  <div class="cats" id="cats">${catsHTML()}</div>
  <div class="mapbar"><span>Distancia</span>
@@ -375,7 +397,7 @@ contacto:()=>`
   <a class="btn" href="${wa('Hola, quería hacer una consulta.')}">${ic('chat')}Escribir por WhatsApp</a></div>
  <h2>Consultas rápidas</h2>
  ${['Quiero cotizar un seguro','Necesito mi póliza','Consulta sobre un pago']
-   .map(t=>`<a class="row" href="${wa('Hola, '+t.toLowerCase()+'.')}"><span><b>${t}</b></span><span class="go">${ic('chev')}</span></a>`).join('')}
+   .map(t=>`<a class="row" href="${t.includes('cotizar')?'#cotizar':wa('Hola, '+t.toLowerCase()+'.')}"><span><b>${t}</b></span><span class="go">${ic('chev')}</span></a>`).join('')}
  <p class="note">Número de prueba.</p>`
 };
 
