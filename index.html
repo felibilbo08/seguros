@@ -368,8 +368,8 @@ inicio:()=>`
   <a class="tile" href="#siniestros">${ic('doc')}<div><b>Siniestros</b><span>Choque o robo</span></div></a>
   <a class="tile" href="#contacto">${ic('chat')}<div><b>Contacto</b><span>Por WhatsApp</span></div></a>
  </div>
- <a class="tile wide" href="#cerca">${ic('near')}<div><b>Cerca de mí</b><span>Gomerías, estaciones de servicio y hospitales</span></div></a>
- <a class="tile wide" href="#cotizar">${ic('car')}<div><b>Cotizar un seguro</b><span>Por WhatsApp</span></div></a>`,
+ <a class="tile wide" href="#cotizar">${ic('car')}<div><b>Cotizar un seguro</b><span>Por WhatsApp</span></div></a>
+ <a class="tile wide" href="#cerca">${ic('near')}<div><b>Cerca de mí</b><span>Gomerías, estaciones de servicio y hospitales</span></div></a>`,
 cotizar:()=>formHTML('cotizar'),
 cerca:()=>`
  <div class="cats" id="cats">${catsHTML()}</div>
@@ -393,7 +393,7 @@ siniestros:()=>`
 robo:()=>FORMS[sub]?formHTML(sub):docs(ROBO.find(r=>r[0]===sub)[2]),
 contacto:()=>`
  <h2>Atención al asegurado</h2>
- <div class="co"><b>WhatsApp</b><div class="num">11 4992-7925</div><div class="meta">Lunes a viernes de 9 a 18 h</div>
+ <div class="co"><b>WhatsApp</b><div class="num">11 4992-7925</div>
   <a class="btn" href="${wa('Hola, quería hacer una consulta.')}">${ic('chat')}Escribir por WhatsApp</a></div>
  <h2>Consultas rápidas</h2>
  ${['Quiero cotizar un seguro','Necesito mi póliza','Consulta sobre un pago']
