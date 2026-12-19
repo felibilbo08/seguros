@@ -396,8 +396,8 @@ contacto:()=>`
  <div class="co"><b>WhatsApp</b><div class="num">11 4992-7925</div>
   <a class="btn" href="${wa('Hola, quería hacer una consulta.')}">${ic('chat')}Escribir por WhatsApp</a></div>
  <h2>Consultas rápidas</h2>
- ${['Quiero cotizar un seguro','Necesito mi póliza','Consulta sobre un pago']
-   .map(t=>`<a class="row" href="${t.includes('cotizar')?'#cotizar':wa('Hola, '+t.toLowerCase()+'.')}"><span><b>${t}</b></span><span class="go">${ic('chev')}</span></a>`).join('')}
+ ${['Necesito mi póliza','Consulta sobre un pago']
+   .map(t=>`<a class="row" href="${wa('Hola, '+t.toLowerCase()+'.')}"><span><b>${t}</b></span><span class="go">${ic('chev')}</span></a>`).join('')}
  <p class="note">Número de prueba.</p>`
 };
 
