@@ -35,7 +35,7 @@ header.home{background:var(--bg);color:var(--ink);padding:calc(24px + env(safe-a
 .logo svg{width:28px;height:28px}
 header.home h1{font-size:22px}
 header.home small{color:var(--mute);opacity:1;font-size:14px;margin:2px 0 0}
-.sos{display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:210px;padding:22px;border-radius:14px;background:var(--pri);color:var(--pri-ink);text-decoration:none;margin:8px 0 12px}
+.sos{display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-height:168px;padding:22px;border-radius:14px;background:var(--pri);color:var(--pri-ink);text-decoration:none;margin:8px 0 12px}
 .sos svg{width:46px;height:46px;stroke-width:1.5}
 .sos b{display:block;font-size:28px;line-height:1.1;font-weight:600}
 .sos span{display:flex;align-items:center;justify-content:space-between;opacity:.8;font-size:16px;margin-top:6px}
@@ -91,10 +91,12 @@ label,.lbl{display:block;font-size:15px;font-weight:500;margin:14px 0 6px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .bad label{color:var(--red)}.bad input,.bad textarea{border-color:var(--red)}
 .err{color:var(--red);font-size:15px;margin:14px 0 0}
-.done{display:flex;gap:14px;align-items:center;padding:16px;border-radius:10px;background:var(--soft);margin:4px 0 10px}
-.done svg{width:32px;height:32px;color:var(--acc)}
-.done b{display:block;font-size:18px}.done span{color:var(--mute);font-size:15px}
-.checks{margin-bottom:16px}
+.done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:30px 20px 26px;border-radius:14px;background:var(--soft);margin:4px 0 18px}
+.done>svg{width:64px;height:64px;padding:16px;border-radius:50%;background:var(--acc);color:var(--bg);stroke-width:2.4;animation:pop .35s cubic-bezier(.2,1.4,.5,1)}
+.done b{display:block;font-size:22px;font-weight:600}.done span{display:block;color:var(--mute);font-size:16px;margin-top:4px}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.checks{margin-bottom:18px;border:1px solid var(--line);border-radius:10px;padding:0 14px}
+.checks .chk:last-child{border-bottom:0}
 .chk{display:flex;align-items:center;gap:12px;min-height:52px;margin:0;border-bottom:1px solid var(--line);font-size:17px;font-weight:500;cursor:pointer}
 .chk input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
 .chk input:checked+span{color:var(--mute);text-decoration:line-through}
@@ -149,6 +151,20 @@ nav a[aria-current=page]{color:var(--ink);font-weight:600}
 nav a[aria-current=page] svg{color:var(--acc)}
 [hidden]{display:none!important}
 nav.onhome,nav .brand,nav .d-only{display:none}
+/* Logo chico a la derecha del encabezado (después va el logo del productor) */
+header .logo.mini{width:38px;height:38px;border-radius:9px;margin-left:auto;background:#ffffff14;color:var(--pri-ink)}
+header .logo.mini svg{width:21px;height:21px}
+/* Sensación de app: entrada suave de cada pantalla y botones que se hunden al tocarlos */
+*{-webkit-tap-highlight-color:transparent}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+main.in{animation:in .24s ease-out}
+.btn,.tile,.sos,.row,.co .pin,.back,nav a,.opt span,.cats button,.seg button,.places li{transition:transform .12s ease,background-color .15s,filter .15s}
+.btn:active,.tile:active,.sos:active,.row:active,.cats button:active,.seg button:active,.opt span:active{transform:scale(.97)}
+.back:active,nav a:active,.pin:active{transform:scale(.9)}
+.places li:active{background:var(--soft)}
+nav a svg{transition:transform .2s}
+nav a[aria-current=page] svg{transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){main.in,.done>svg{animation:none}*{transition:none!important}}
 /* Versión compu: solo en pantallas grandes con mouse (en el celular no cambia nada) */
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
  body{background:var(--soft)}
@@ -165,7 +181,7 @@ nav.onhome,nav .brand,nav .d-only{display:none}
  nav a[aria-current=page]{background:var(--soft)}
  header{grid-column:2;padding:30px 40px 28px}
  header h1{font-size:28px}
- header.home{display:none}
+ header.home,header .logo.mini{display:none}
  .back.top{display:none}
  .back{margin-left:-12px}
  main{grid-column:2;width:100%;max-width:1160px;padding:32px 40px 56px}
@@ -413,7 +429,10 @@ const LUGARES={
 const RADIOS=[3000,5000,10000]; // metros
 const SCAN_ZOOM=14; // los lugares vienen completos recién en los tiles de zoom 14
 const POI_FILTER=['in',['get','subclass'],['literal',[...new Set(Object.values(LUGARES).map(x=>x.sub))]]];
-const MAP_STYLE='https://tiles.openfreemap.org/styles/positron';
+// Mapa claro u oscuro según cómo tenga el celular
+const DARK=matchMedia('(prefers-color-scheme: dark)');
+const mapStyle=()=>`https://tiles.openfreemap.org/styles/${DARK.matches?'dark':'positron'}`;
+DARK.addEventListener?.('change',()=>{if(M.map)M.map.setStyle(mapStyle())});
 const MAPLIBRE='https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min';
 const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
@@ -444,13 +463,13 @@ async function mapaStart(){
  if(!document.getElementById('map'))return; // ya se fue de la pantalla
  mapaStop();
  const st=M.pos||[-34.6037,-58.3816];
- try{M.map=new maplibregl.Map({container:'map',style:MAP_STYLE,center:[st[1],st[0]],zoom:M.pos?14:12,minZoom:9,maxZoom:18,attributionControl:{compact:true}})}
+ try{M.map=new maplibregl.Map({container:'map',style:mapStyle(),center:[st[1],st[0]],zoom:M.pos?14:12,minZoom:9,maxZoom:18,attributionControl:{compact:true}})}
  catch{setStatus('Tu celular no puede mostrar este mapa.');return fallback()}
  M.map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
- M.map.on('load',()=>{
+ M.map.on('style.load',()=>{ // también al pasar de claro a oscuro
   // Capa invisible sobre los lugares: hace falta para poder leerlos de los tiles
   M.source=Object.entries(M.map.getStyle().sources).find(([,s])=>(s.url||'').includes('/planet'))?.[0];
-  if(M.source)M.map.addLayer({id:'pois',type:'circle',source:M.source,'source-layer':'poi',filter:POI_FILTER,paint:{'circle-radius':1,'circle-opacity':0}});
+  if(M.source&&!M.map.getLayer('pois'))M.map.addLayer({id:'pois',type:'circle',source:M.source,'source-layer':'poi',filter:POI_FILTER,paint:{'circle-radius':1,'circle-opacity':0}});
  });
  M.map.on('idle',()=>scanPois(M.map));
  M.map.on('moveend',drawPins);
@@ -626,10 +645,13 @@ function show(){
  hdr.className=home?'home':'';
  hdr.innerHTML=home
   ?`<span class="logo">${ic('shield')}</span><div><h1>${esc(PRODUCTOR)}</h1><small>Productor asesor de seguros</small></div>`
-  :`<a class="back${rb?'':' top'}" href="${rb?'#siniestros':'#inicio'}" aria-label="Volver">${ic('back')}</a><div><small>${rb?'Siniestros':esc(PRODUCTOR)}</small><h1>${rb?rb[1]:TITLES[r]}</h1></div>`;
+  :`<a class="back${rb?'':' top'}" href="${rb?'#siniestros':'#inicio'}" aria-label="Volver">${ic('back')}</a><div>${rb?'<small>Siniestros</small>':''}<h1>${rb?rb[1]:TITLES[r]}</h1></div>`
+   +`<span class="logo mini" title="${esc(PRODUCTOR)}">${ic('shield')}</span>`; // acá va el logo del productor
  mapaStop();
  view.innerHTML=V[r]();
  view.dataset.r=r;
+ // Entrada suave de cada pantalla
+ view.classList.remove('in');void view.offsetWidth;view.classList.add('in');
  tabs.classList.toggle('onhome',home);
  // En la compu la barra va a la izquierda, con la marca arriba y también "Inicio"
  tabs.innerHTML=`<div class="brand"><span class="logo">${ic('shield')}</span><div><b>${esc(PRODUCTOR)}</b><small>Productor asesor de seguros</small></div></div>`
