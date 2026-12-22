@@ -251,7 +251,7 @@ let pinned=load();
 const savePins=()=>{try{localStorage.setItem('pinned',JSON.stringify(pinned))}catch{}};
 let q='';
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const WA='5491149927925'; // número de WhatsApp de prueba
+const WA='5491149927925'; // número de WhatsApp del productor
 
 // Documentación de choque
 const STEPS={
@@ -413,8 +413,7 @@ contacto:()=>`
   <a class="btn" href="${wa('Hola, quería hacer una consulta.')}">${ic('chat')}Escribir por WhatsApp</a></div>
  <h2>Consultas rápidas</h2>
  ${['Necesito mi póliza','Consulta sobre un pago']
-   .map(t=>`<a class="row" href="${wa('Hola, '+t.toLowerCase()+'.')}"><span><b>${t}</b></span><span class="go">${ic('chev')}</span></a>`).join('')}
- <p class="note">Número de prueba.</p>`
+   .map(t=>`<a class="row" href="${wa('Hola, '+t.toLowerCase()+'.')}"><span><b>${t}</b></span><span class="go">${ic('chev')}</span></a>`).join('')}`
 };
 
 // ───── Cerca de mí: mapa de gomerías y estaciones de servicio (igual al de la app del súper) ─────
