@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Bilbao Seguros">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121519);--soft:light-dark(#f1f2f4,#1b2027);--line:light-dark(#dcdfe3,#2a313a);
@@ -33,7 +33,9 @@ header small{display:block;opacity:.7;font-size:13px;margin-bottom:3px}
 header.home{background:var(--bg);color:var(--ink);padding:calc(24px + env(safe-area-inset-top,0px)) 20px 8px;gap:14px}
 .logo{width:52px;height:52px;border-radius:12px;background:var(--pri);color:var(--pri-ink);display:grid;place-items:center;flex:none}
 .logo svg{width:28px;height:28px}
-.logo svg.lg{width:100%!important;height:100%!important}
+.logo svg.lg{width:100%!important;height:100%!important;stroke:none;stroke-width:initial}
+.logo.seal{width:56px;height:56px;border-radius:50%;background:#fff;padding:7px;box-sizing:border-box}
+.logo.mini svg.lg{width:30px!important;height:30px!important}
 header.home h1{font-size:22px}
 header.home small{color:var(--mute);opacity:1;font-size:14px;margin:2px 0 0}
 .sos{display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-height:168px;padding:22px;border-radius:14px;background:var(--pri);color:var(--pri-ink);text-decoration:none;margin:8px 0 12px}
@@ -153,8 +155,7 @@ nav a[aria-current=page] svg{color:var(--acc)}
 [hidden]{display:none!important}
 nav.onhome,nav .brand,nav .d-only{display:none}
 /* Logo chico a la derecha del encabezado (después va el logo del productor) */
-header .logo.mini{width:38px;height:38px;border-radius:9px;margin-left:auto;background:#ffffff14;color:var(--pri-ink)}
-header .logo.mini svg{width:21px;height:21px}
+header .logo.mini{width:42px;height:42px;border-radius:50%;margin-left:auto;background:#fff}
 /* Sensación de app: entrada suave de cada pantalla y botones que se hunden al tocarlos */
 *{-webkit-tap-highlight-color:transparent}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
@@ -172,8 +173,7 @@ nav a[aria-current=page] svg{transform:translateY(-1px)}
  #app{max-width:none;display:grid;grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
  nav,nav.onhome{grid-column:1;grid-row:1/3;position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;gap:4px;padding:24px 14px;border-top:0;border-right:1px solid var(--line);background:var(--bg)}
  nav .brand{display:flex;align-items:center;gap:12px;padding:0 6px 22px;margin-bottom:10px;border-bottom:1px solid var(--line)}
- nav .brand .logo{width:44px;height:44px;border-radius:10px}
- nav .brand .logo svg{width:24px;height:24px}
+ nav .brand .logo{width:52px;height:52px}
  nav .brand b{display:block;font-size:16px;line-height:1.2;color:var(--ink)}
  nav .brand small{display:block;font-size:13px;color:var(--mute)}
  nav a,nav .d-only{display:flex;flex-direction:row;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;font-size:16px;color:var(--ink)}
@@ -361,8 +361,10 @@ const docs=l=>`<h2>Documentación</h2><ol>${l.map(b=>`<li><div><b>${b}</b></div>
 // Pendiente: nombre real del productor (y logo, si tiene)
 const PRODUCTOR='Bilbao & Asoc.';
 const SUBT='Seguros Generales';
-// Logo: iniciales con la franja celeste del logo de Instagram
-const LOGO=`<svg class="lg" viewBox="0 0 48 48" aria-hidden="true"><text x="24" y="26.5" text-anchor="middle" font-size="14.5" font-weight="600" fill="currentColor" stroke="none" font-family="IBM Plex Sans,system-ui,sans-serif">B&amp;A</text><rect x="13" y="31" width="22" height="2.6" fill="#338ba6" stroke="none"/></svg>`;
+// Logo: escudo con B y franja celeste, dentro del sello
+// Logo elegido (opción M): escudo con la B. MARK = el escudo solo; SEAL = el sello completo con nombre y franja
+const SHIELD_B=`<path d="M50 6 L85 18 V45 C85 68 70 83 50 93 C30 83 15 68 15 45 V18 Z" fill="#fff" stroke="#1b1f24" stroke-width="4.5" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="IBM Plex Serif,Georgia,serif" font-weight="600" font-size="42" fill="#1b1f24">B</text><path d="M35 69 H67 L64 75 H32 Z" fill="#2a7d95"/>`;
+const MARK=`<svg class="lg" viewBox="0 0 100 100" aria-hidden="true">${SHIELD_B}</svg>`;
 const TABS=[['auxilio','Auxilio','tow'],['siniestros','Siniestros','doc'],['cerca','Cerca','near'],['contacto','Contacto','chat']];
 const TITLES={auxilio:'Auxilio mecánico',siniestros:'Siniestros',cerca:'Cerca de mí',contacto:'Contacto',cotizar:'Cotizar un seguro'};
 let tipo='choque';
@@ -647,9 +649,9 @@ function show(){
  const home=r==='inicio',tab=rb?'siniestros':r;
  hdr.className=home?'home':'';
  hdr.innerHTML=home
-  ?`<span class="logo">${LOGO}</span><div><h1>${esc(PRODUCTOR)}</h1><small>${SUBT}</small></div>`
+  ?`<span class="logo seal">${MARK}</span><div><h1>${esc(PRODUCTOR)}</h1><small>${SUBT}</small></div>`
   :`<a class="back${rb?'':' top'}" href="${rb?'#siniestros':'#inicio'}" aria-label="Volver">${ic('back')}</a><div>${rb?'<small>Siniestros</small>':''}<h1>${rb?rb[1]:TITLES[r]}</h1></div>`
-   +`<span class="logo mini" title="${esc(PRODUCTOR)}">${LOGO}</span>`;
+   +`<span class="logo mini" title="${esc(PRODUCTOR)}">${MARK}</span>`;
  mapaStop();
  view.innerHTML=V[r]();
  view.dataset.r=r;
@@ -657,7 +659,7 @@ function show(){
  view.classList.remove('in');void view.offsetWidth;view.classList.add('in');
  tabs.classList.toggle('onhome',home);
  // En la compu la barra va a la izquierda, con la marca arriba y también "Inicio"
- tabs.innerHTML=`<div class="brand"><span class="logo">${LOGO}</span><div><b>${esc(PRODUCTOR)}</b><small>${SUBT}</small></div></div>`
+ tabs.innerHTML=`<div class="brand"><span class="logo seal">${MARK}</span><div><b>${esc(PRODUCTOR)}</b><small>${SUBT}</small></div></div>`
   +[['inicio','Inicio','home'],...TABS].map(([k,t,i])=>`<a href="#${k}"${k==='inicio'?' class="d-only"':''}${k===tab?' aria-current="page"':''}>${ic(i)}${t}</a>`).join('');
  window.scrollTo(0,0);
  if(r==='cerca')mapaStart();
