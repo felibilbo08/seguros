@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Asistencia de seguros</title>
+<title>Bilbao & Asoc. Seguros Generales</title>
 <meta name="claude:search" content="Boceto de una app móvil de seguros generales con tres secciones: teléfonos de auxilio mecánico de tres compañías, documentación de siniestros para robo y choque, y contacto directo por WhatsApp. Estilo sobrio y formal en gris pizarra, con barra de pestañas inferior como una app de aseguradora.">
 <meta name="theme-color" content="#26323f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Seguros">
+<meta name="apple-mobile-web-app-title" content="Bilbao Seguros">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#121519);--soft:light-dark(#f1f2f4,#1b2027);--line:light-dark(#dcdfe3,#2a313a);
 --ink:light-dark(#1b1f24,#e6e8eb);--mute:light-dark(#5d6570,#9aa3ad);
---pri:light-dark(#26323f,#243040);--pri-ink:#eef1f4;--acc:light-dark(#2f5d7c,#8fb3cc);--red:light-dark(#9e2a2b,#a83a3a)}
+--pri:light-dark(#26323f,#243040);--pri-ink:#eef1f4;--acc:light-dark(#23697a,#7fc0cf);--red:light-dark(#9e2a2b,#a83a3a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -33,6 +33,7 @@ header small{display:block;opacity:.7;font-size:13px;margin-bottom:3px}
 header.home{background:var(--bg);color:var(--ink);padding:calc(24px + env(safe-area-inset-top,0px)) 20px 8px;gap:14px}
 .logo{width:52px;height:52px;border-radius:12px;background:var(--pri);color:var(--pri-ink);display:grid;place-items:center;flex:none}
 .logo svg{width:28px;height:28px}
+.logo svg.lg{width:100%!important;height:100%!important}
 header.home h1{font-size:22px}
 header.home small{color:var(--mute);opacity:1;font-size:14px;margin:2px 0 0}
 .sos{display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-height:168px;padding:22px;border-radius:14px;background:var(--pri);color:var(--pri-ink);text-decoration:none;margin:8px 0 12px}
@@ -358,7 +359,10 @@ function formMsg(k){
 const docs=l=>`<h2>Documentación</h2><ol>${l.map(b=>`<li><div><b>${b}</b></div></li>`).join('')}</ol>`;
 
 // Pendiente: nombre real del productor (y logo, si tiene)
-const PRODUCTOR='Nombre del productor';
+const PRODUCTOR='Bilbao & Asoc.';
+const SUBT='Seguros Generales';
+// Logo: iniciales con la franja celeste del logo de Instagram
+const LOGO=`<svg class="lg" viewBox="0 0 48 48" aria-hidden="true"><text x="24" y="26.5" text-anchor="middle" font-size="14.5" font-weight="600" fill="currentColor" stroke="none" font-family="IBM Plex Sans,system-ui,sans-serif">B&amp;A</text><rect x="13" y="31" width="22" height="2.6" fill="#338ba6" stroke="none"/></svg>`;
 const TABS=[['auxilio','Auxilio','tow'],['siniestros','Siniestros','doc'],['cerca','Cerca','near'],['contacto','Contacto','chat']];
 const TITLES={auxilio:'Auxilio mecánico',siniestros:'Siniestros',cerca:'Cerca de mí',contacto:'Contacto',cotizar:'Cotizar un seguro'};
 let tipo='choque';
@@ -643,9 +647,9 @@ function show(){
  const home=r==='inicio',tab=rb?'siniestros':r;
  hdr.className=home?'home':'';
  hdr.innerHTML=home
-  ?`<span class="logo">${ic('shield')}</span><div><h1>${esc(PRODUCTOR)}</h1><small>Productor asesor de seguros</small></div>`
+  ?`<span class="logo">${LOGO}</span><div><h1>${esc(PRODUCTOR)}</h1><small>${SUBT}</small></div>`
   :`<a class="back${rb?'':' top'}" href="${rb?'#siniestros':'#inicio'}" aria-label="Volver">${ic('back')}</a><div>${rb?'<small>Siniestros</small>':''}<h1>${rb?rb[1]:TITLES[r]}</h1></div>`
-   +`<span class="logo mini" title="${esc(PRODUCTOR)}">${ic('shield')}</span>`; // acá va el logo del productor
+   +`<span class="logo mini" title="${esc(PRODUCTOR)}">${LOGO}</span>`;
  mapaStop();
  view.innerHTML=V[r]();
  view.dataset.r=r;
@@ -653,7 +657,7 @@ function show(){
  view.classList.remove('in');void view.offsetWidth;view.classList.add('in');
  tabs.classList.toggle('onhome',home);
  // En la compu la barra va a la izquierda, con la marca arriba y también "Inicio"
- tabs.innerHTML=`<div class="brand"><span class="logo">${ic('shield')}</span><div><b>${esc(PRODUCTOR)}</b><small>Productor asesor de seguros</small></div></div>`
+ tabs.innerHTML=`<div class="brand"><span class="logo">${LOGO}</span><div><b>${esc(PRODUCTOR)}</b><small>${SUBT}</small></div></div>`
   +[['inicio','Inicio','home'],...TABS].map(([k,t,i])=>`<a href="#${k}"${k==='inicio'?' class="d-only"':''}${k===tab?' aria-current="page"':''}>${ic(i)}${t}</a>`).join('');
  window.scrollTo(0,0);
  if(r==='cerca')mapaStart();
