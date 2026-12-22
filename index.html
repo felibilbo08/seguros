@@ -27,6 +27,22 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 .theme{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--soft);color:var(--mute);cursor:pointer}
 .theme svg{width:20px;height:20px}
+/* Pantalla de bienvenida: el escudo un momento al abrir la app */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);transition:opacity .4s ease}
+#splash .logo{width:104px;height:104px;padding:14px;animation:pop .5s cubic-bezier(.2,1.3,.5,1)}
+#splash b{margin-top:26px;font:500 32px/1.1 var(--serif);animation:in .5s .1s both ease-out}
+#splash small{margin-top:8px;font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);animation:in .5s .2s both ease-out}
+#splash.out{opacity:0;pointer-events:none}
+/* Aviso "Instalá la app" (solo en el celular, cuando se abre desde el navegador) */
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;max-width:456px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 8px 12px 12px;border:1px solid var(--line);border-radius:22px;background:var(--soft);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:in .3s ease-out}
+.inst .logo{width:44px;height:44px;padding:6px}
+.inst div{flex:1}
+.inst b{display:block;font:500 18px/1.2 var(--serif)}
+.inst span{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:2px}
+.inst span svg{width:15px;height:15px;vertical-align:-2px}
+.inst .x{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--mute);cursor:pointer;flex:none}
+.inst .x svg{width:18px;height:18px}
+main[data-r=inicio]{padding-bottom:120px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);overflow-x:clip}
@@ -174,7 +190,7 @@ main.in{animation:in .24s ease-out}
 .btn:active,.tile:active,.sos:active,.row:active,.call:active,.cats button:active,.seg button:active,.opt span:active{transform:scale(.97)}
 .back:active,nav a:active,.pin:active{transform:scale(.92)}
 .places li:active{background:var(--line)}
-@media (prefers-reduced-motion:reduce){main.in,.done>svg{animation:none}*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){main.in,.done>svg,#splash *,.inst{animation:none}*{transition:none!important}}
 /* Versión compu: solo en pantallas grandes con mouse (en el celular no cambia nada) */
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
  #app{max-width:none;display:grid;grid-template-columns:264px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh}
@@ -191,7 +207,7 @@ main.in{animation:in .24s ease-out}
  nav a[aria-current=page] svg{color:var(--acc)}
  header{grid-column:2;padding:30px 40px 6px}
  header h1{font-size:42px}
- header.home,header .logo.mini,.back.top{display:none}
+ header.home,header .logo.mini,.back.top,.inst{display:none}
  main{grid-column:2;width:100%;max-width:1160px;padding:24px 40px 56px}
  main[data-r=siniestros],main[data-r=robo],main[data-r=contacto],main[data-r=cotizar]{max-width:760px}
  /* Inicio */
@@ -244,7 +260,9 @@ fuel:'<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M3.5 20h12M7.5 8h4"/><pat
 locate:'<path d="M4 11l16-7-7 16-2-7z"/>',
 hosp:'<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 7.5v9M7.5 12h9"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
-moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'
+moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H5v10h14V11h-2"/>',
+close:'<path d="M6 6l12 12M18 6L6 18"/>'
 };
 // Claro u oscuro: si la persona no eligió, sigue al celular. La elección queda guardada en el celular.
 const PHONE_DARK=matchMedia('(prefers-color-scheme: dark)');
@@ -665,6 +683,30 @@ function verLugar(id){
  if(!m.getPopup().isOpen())m.togglePopup();
 }
 
+// ───── Aviso "Instalá la app": en el inicio, si se abrió desde el navegador y no lo cerraron antes ─────
+const INST={ev:null};
+const instalada=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST.ev=e;drawInstall();}); // Android: botón "Instalar" directo
+addEventListener('appinstalled',()=>{lsSet('instalar-no','1');drawInstall();});
+function drawInstall(){
+ document.getElementById('inst')?.remove();
+ if(instalada()||lsGet('instalar-no')||view.dataset.r!=='inicio')return;
+ const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),inApp=/Instagram|FBAN|FBAV/.test(ua);
+ const how=INST.ev?'Tenela a mano en tu celular, como cualquier app.'
+  :inApp?'Abrí esta página en el navegador (menú de arriba, "Abrir en el navegador") y agregala desde ahí.'
+  :ios?`Tocá ${ic('share')} Compartir y después "Agregar a inicio".`
+  :'Abrí el menú del navegador y elegí "Agregar a la pantalla principal".';
+ const el=document.createElement('div');el.id='inst';el.className='inst';el.setAttribute('role','region');el.setAttribute('aria-label','Instalar la app');
+ el.innerHTML=`<span class="logo">${MARK}</span><div><b>Instalá la app</b><span>${how}</span></div>`
+  +(INST.ev?'<button class="btn sm" type="button" data-install>Instalar</button>':'')
+  +`<button class="x" type="button" data-install-close aria-label="Cerrar">${ic('close')}</button>`;
+ document.body.append(el);
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-install]')&&INST.ev){INST.ev.prompt();INST.ev.userChoice.finally(()=>{INST.ev=null;drawInstall();});}
+ if(e.target.closest('[data-install-close]')){lsSet('instalar-no','1');drawInstall();}
+});
+
 const view=document.getElementById('view'),tabs=document.getElementById('tabs'),hdr=document.getElementById('top');
 function show(){
  const h=location.hash.slice(1),rb=ROBO.find(x=>'robo-'+x[0]===h);
@@ -686,6 +728,7 @@ function show(){
  tabs.innerHTML=`<div class="brand"><span class="logo seal">${MARK}</span><div><b>${esc(PRODUCTOR)}</b><small>${SUBT}</small></div>${themeBtn()}</div>`
   +[['inicio','Inicio','home'],...TABS].map(([k,t,i])=>`<a href="#${k}"${k==='inicio'?' class="d-only"':''}${k===tab?' aria-current="page"':''}>${ic(i)}${t}</a>`).join('');
  applyTheme();
+ drawInstall();
  window.scrollTo(0,0);
  if(r==='cerca')mapaStart();
 }
@@ -722,6 +765,11 @@ view.addEventListener('submit',e=>{
 });
 addEventListener('hashchange',show);
 show();
+// Pantalla de bienvenida: el escudo y el nombre un momento al abrir la app
+{const s=document.createElement('div');s.id='splash';s.setAttribute('aria-hidden','true');
+ s.innerHTML=`<span class="logo seal">${MARK}</span><b>${esc(PRODUCTOR)}</b><small>${SUBT}</small>`;
+ document.body.append(s);
+ setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),450);},1100);}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
