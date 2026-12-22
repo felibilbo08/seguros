@@ -1,7 +1,7 @@
 {
-  "name": "Asistencia de seguros",
-  "short_name": "Seguros",
-  "description": "Auxilio mecánico, siniestros y contacto",
+  "name": "Bilbao & Asoc. Seguros Generales",
+  "short_name": "Bilbao Seguros",
+  "description": "Auxilio mecánico, siniestros, cotizaciones y contacto",
   "id": "./?app=seguros",
   "start_url": "./",
   "scope": "./",
