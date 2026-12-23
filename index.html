@@ -59,7 +59,7 @@ header h1{margin:8px 0 0;font:500 36px/1.08 var(--serif);letter-spacing:-.01em}
 header .logo.mini{width:38px;height:38px;padding:5px}
 /* Inicio: logo grande al centro, con el nombre abajo */
 header.home{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(46px + env(safe-area-inset-top,0px)) 24px 28px}
-.logo.seal{width:84px;height:84px;padding:11px;box-shadow:0 0 0 1px var(--line),0 0 0 9px var(--bg),0 0 0 10px #2a7d95}
+.logo.seal{width:84px;height:84px;padding:11px;box-shadow:0 0 0 1px var(--line),0 0 0 9px var(--bg),0 0 0 10px var(--marca,#2a7d95)}
 header.home h1{margin:22px 0 0;font-size:32px}
 header.home small{display:block;margin-top:6px;font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--acc)}
 .sos{display:flex;align-items:center;gap:14px;min-height:88px;padding:10px 12px 10px 26px;border-radius:44px;background:var(--red);color:#fff;text-decoration:none;margin:0 0 14px}
@@ -239,6 +239,41 @@ main.in{animation:in .24s ease-out}
 </div>
 <script>
 {
+// ===== FICHA DEL PRODUCTOR =====
+// Para hacer la app de otro productor se cambia solo esta ficha.
+// Fuera de este archivo también son de cada productor: manifest.webmanifest (nombre de la app instalada)
+// y los íconos icon-192.png, icon-512.png y apple-touch-icon.png.
+const FICHA={
+ nombre:'Bilbao & Asoc.',
+ subtitulo:'Seguros Generales',
+ appCorto:'Bilbao Seguros',            // nombre corto bajo el ícono del celular
+ whatsapp:'5491149927925',             // con 549 y sin espacios
+ whatsappVisible:'11 4992-7925',       // como se muestra en Contacto
+ logo:{letra:'B'},                     // o {imagen:'logo.png'} si el productor tiene logo propio
+ colores:{                             // [modo claro, modo oscuro]
+  acento:['#23697a','#7fc0cf'],
+  aro:['#b9d6dd','#2f5f6b'],
+  rojo:['#b8372f','#c9463f'],
+  rojo2:['#b8372f','#e2766f'],
+  marca:'#2a7d95'                      // franja del logo y aro del sello
+ },
+ companias:[                           // auxilio mecánico: nombre y teléfono
+  {n:'Digna Seguros',tel:'0800-345-8978'},
+  {n:'Prudencia Seguros',tel:'0800-999-0064'},
+  {n:'San Patricio',tel:'0810-345-1289'},
+  {n:'San Cristóbal',tel:'0810-222-8887'},
+  {n:'La Meridional',tel:'0800-333-4358'},
+  {n:'Mercantil Andina',tel:'0800-777-2634'},
+  {n:'Allianz',tel:'0800-888-24324'}
+ ],
+ consultas:['Necesito mi póliza','Consulta sobre un pago']  // consultas rápidas en Contacto
+};
+// ===== fin de la ficha =====
+(()=>{const r=document.documentElement.style,c=FICHA.colores,ld=([a,b])=>`light-dark(${a},${b})`;
+ r.setProperty('--acc',ld(c.acento));r.setProperty('--ring',ld(c.aro));
+ r.setProperty('--red',ld(c.rojo));r.setProperty('--red2',ld(c.rojo2));r.setProperty('--marca',c.marca);
+ document.title=`${FICHA.nombre} ${FICHA.subtitulo}`;
+ document.querySelector('meta[name=apple-mobile-web-app-title]').content=FICHA.appCorto;})();
 const I={
 home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
 tow:'<path d="M3 16V9h9l3 4h4a2 2 0 0 1 2 2v1"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
@@ -278,23 +313,14 @@ function applyTheme(){
 const themeBtn=()=>`<button class="theme" type="button" data-theme-toggle></button>`;
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
-// Compañías: nombre y teléfono de auxilio mecánico
-const CIAS=[
- {n:'Digna Seguros',tel:'0800-345-8978'},
- {n:'Prudencia Seguros',tel:'0800-999-0064'},
- {n:'San Patricio',tel:'0810-345-1289'},
- {n:'San Cristóbal',tel:'0810-222-8887'},
- {n:'La Meridional',tel:'0800-333-4358'},
- {n:'Mercantil Andina',tel:'0800-777-2634'},
- {n:'Allianz',tel:'0800-888-24324'}
-];
+const CIAS=FICHA.companias;
 // Compañías fijadas por el usuario (se guardan en su celular)
 const load=()=>{try{return JSON.parse(localStorage.getItem('pinned'))||[]}catch{return[]}};
 let pinned=load();
 const savePins=()=>{try{localStorage.setItem('pinned',JSON.stringify(pinned))}catch{}};
 let q='';
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const WA='5491149927925'; // número de WhatsApp del productor
+const WA=FICHA.whatsapp;
 
 // Documentación de choque
 const STEPS={
@@ -400,13 +426,11 @@ function formMsg(k){
 }
 const docs=l=>`<h2>Documentación</h2><ol>${l.map(b=>`<li><div><b>${b}</b></div></li>`).join('')}</ol>`;
 
-// Pendiente: nombre real del productor (y logo, si tiene)
-const PRODUCTOR='Bilbao & Asoc.';
-const SUBT='Seguros Generales';
-// Logo: escudo con B y franja celeste, dentro del sello
-// Logo elegido (opción M): escudo con la B. MARK = el escudo solo; SEAL = el sello completo con nombre y franja
-const SHIELD_B=`<path d="M50 6 L85 18 V45 C85 68 70 83 50 93 C30 83 15 68 15 45 V18 Z" fill="#fff" stroke="#1b1f24" stroke-width="4.5" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="IBM Plex Serif,Georgia,serif" font-weight="600" font-size="42" fill="#1b1f24">B</text><path d="M35 69 H67 L64 75 H32 Z" fill="#2a7d95"/>`;
-const MARK=`<svg class="lg" viewBox="0 0 100 100" aria-hidden="true">${SHIELD_B}</svg>`;
+const PRODUCTOR=FICHA.nombre;
+const SUBT=FICHA.subtitulo;
+// Logo: escudo con la letra de la ficha y franja de color, o la imagen propia del productor
+const SHIELD_B=`<path d="M50 6 L85 18 V45 C85 68 70 83 50 93 C30 83 15 68 15 45 V18 Z" fill="#fff" stroke="#1b1f24" stroke-width="4.5" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="IBM Plex Serif,Georgia,serif" font-weight="600" font-size="42" fill="#1b1f24">${FICHA.logo.letra||''}</text><path d="M35 69 H67 L64 75 H32 Z" fill="${FICHA.colores.marca}"/>`;
+const MARK=FICHA.logo.imagen?`<img class="lg" src="${FICHA.logo.imagen}" alt="">`:`<svg class="lg" viewBox="0 0 100 100" aria-hidden="true">${SHIELD_B}</svg>`;
 const TABS=[['auxilio','Auxilio','tow'],['siniestros','Siniestros','doc'],['cerca','Cercanos','near'],['contacto','Contacto','chat']];
 const TITLES={auxilio:'Auxilio mecánico',siniestros:'Siniestros',cerca:'Puntos cercanos',contacto:'Contacto',cotizar:'Cotizar un seguro'};
 let tipo='choque';
@@ -458,10 +482,10 @@ siniestros:()=>`
 robo:()=>FORMS[sub]?formHTML(sub):docs(ROBO.find(r=>r[0]===sub)[2]),
 contacto:()=>`
  <h2>Atención al asegurado</h2>
- <div class="co"><b>WhatsApp</b><div class="num">11 4992-7925</div>
+ <div class="co"><b>WhatsApp</b><div class="num">${esc(FICHA.whatsappVisible)}</div>
   <a class="btn" href="${wa('Hola, quería hacer una consulta.')}">${ic('chat')}Escribir por WhatsApp</a></div>
  <h2>Consultas rápidas</h2>
- ${['Necesito mi póliza','Consulta sobre un pago']
+ ${FICHA.consultas
    .map(t=>`<a class="row" href="${wa('Hola, '+t.toLowerCase()+'.')}"><span><b>${t}</b></span><span class="go">${ic('chev')}</span></a>`).join('')}`
 };
 
