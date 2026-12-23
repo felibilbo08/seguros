@@ -808,13 +808,29 @@ view.addEventListener('input',e=>{
  const f=e.target.dataset.f,fm=e.target.closest('[data-form]');
  if(f&&fm){const k=fm.dataset.form;FS[k].d[f]=e.target.value;saveF(k);e.target.closest('.bad')?.classList.remove('bad');}
 });
+// Cada foto se achica (lado mayor 1600 px) y se guarda como JPG con nombre claro:
+// pesa poco y Android la acepta siempre en el menú de compartir.
+const fotoNombre=(label,n)=>norm(label).replace(/^copia (de la |del |de )/,'').replace(/^fotografias del /,'').replace(/ siniestrado$/,'').trim().replace(/\s+/g,'-')+(n?`-${n}`:'')+'.jpg';
+async function prepFoto(file,name){
+ try{
+  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
+  const s=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+  if(blob)return new File([blob],name,{type:'image/jpeg'});
+ }catch{}
+ return new File([file],name,{type:file.type||'image/jpeg'}); // si no se pudo achicar, va la original
+}
 // Foto elegida o sacada con la cámara
-view.addEventListener('change',e=>{
+view.addEventListener('change',async e=>{
  const inp=e.target.closest('[data-foto]');if(!inp||!inp.files.length)return;
- const k=inp.closest('[data-form]').dataset.form,i=+inp.dataset.foto,nuevas=[...inp.files];
+ const k=inp.closest('[data-form]').dataset.form,i=+inp.dataset.foto,label=FORMS[k].fotos[i],multi=multiFoto(label);
+ const antes=multi?((PH[k]||{})[i]||[]):[],sel=multi?[...inp.files]:[inp.files[0]];
+ const nuevas=await Promise.all(sel.map((f,j)=>prepFoto(f,fotoNombre(label,multi?antes.length+j+1:0))));
  PH[k]||={};
- PH[k][i]=multiFoto(FORMS[k].fotos[i])?[...(PH[k][i]||[]),...nuevas]:nuevas.slice(0,1);
- document.getElementById('fotos-'+k).innerHTML=fotosInner(k);
+ PH[k][i]=[...antes,...nuevas];
+ const box=document.getElementById('fotos-'+k);if(box)box.innerHTML=fotosInner(k);
 });
 view.addEventListener('submit',e=>{
  const k=e.target.dataset.form;
