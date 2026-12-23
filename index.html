@@ -90,6 +90,8 @@ h2:first-child{margin-top:6px}
 .cia .num{color:var(--mute);font-size:16px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .call{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:23px;background:var(--red);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
 .call svg{width:17px;height:17px}
+.app{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 13px;margin-left:8px;border:1px solid var(--line);border-radius:17px;color:var(--acc);font-weight:700;font-size:13px;text-decoration:none;flex:none}
+.app svg{width:15px;height:15px}
 .pin{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--dim);cursor:pointer;flex:none}
 .pin svg{width:18px;height:18px}
 .pin[aria-pressed=true]{color:var(--acc)}
@@ -257,14 +259,14 @@ const FICHA={
   rojo2:['#b8372f','#e2766f'],
   marca:'#2a7d95'                      // franja del logo y aro del sello
  },
- companias:[                           // auxilio mecánico: nombre y teléfono
+ companias:[                           // auxilio mecánico: nombre, teléfono y app oficial (si tiene)
   {n:'Digna Seguros',tel:'0800-345-8978'},
   {n:'Prudencia Seguros',tel:'0800-999-0064'},
-  {n:'San Patricio',tel:'0810-345-1289'},
-  {n:'San Cristóbal',tel:'0810-222-8887'},
+  {n:'San Patricio',tel:'0810-345-1289',app:{android:'com.app.spsegurossp45',ios:'1583117459'}},
+  {n:'San Cristóbal',tel:'0810-222-8887',app:{android:'com.SBI.SanCristobalApp',ios:'1169552320'}},
   {n:'La Meridional',tel:'0800-333-4358'},
-  {n:'Mercantil Andina',tel:'0800-777-2634'},
-  {n:'Allianz',tel:'0800-888-24324'}
+  {n:'Mercantil Andina',tel:'0800-777-2634',app:{android:'com.ma.movil',ios:'1055740055'}},
+  {n:'Allianz',tel:'0800-888-24324',app:{android:'ar.com.allianz.mobile.asegurados.activity',ios:'945694768'}}
  ],
  consultas:['Necesito mi póliza','Consulta sobre un pago']  // consultas rápidas en Contacto
 };
@@ -297,7 +299,8 @@ hosp:'<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 7.5v9M7.
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
 moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
 share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H5v10h14V11h-2"/>',
-close:'<path d="M6 6l12 12M18 6L6 18"/>'
+close:'<path d="M6 6l12 12M18 6L6 18"/>',
+mobile:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'
 };
 // Claro u oscuro: si la persona no eligió, sigue al celular. La elección queda guardada en el celular.
 const PHONE_DARK=matchMedia('(prefers-color-scheme: dark)');
@@ -438,7 +441,12 @@ const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Una compañía: nombre con el alfiler, y cada teléfono con su botón rojo de llamar al costado
-const card=c=>{const on=pinned.includes(c.n);return `<div class="cia"><div class="ci"><b>${esc(c.n)}</b>
+// App de la compañía: en iPhone abre la App Store, en el resto Google Play
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const appLink=c=>{const a=c.app;if(!a)return '';
+ const u=IOS?(a.ios&&`https://apps.apple.com/ar/app/id${a.ios}`):(a.android&&`https://play.google.com/store/apps/details?id=${a.android}`);
+ return u?`<a class="app" href="${u}" target="_blank" rel="noopener" aria-label="App de ${esc(c.n)}">${ic('mobile')}App</a>`:''};
+const card=c=>{const on=pinned.includes(c.n);return `<div class="cia"><div class="ci"><b>${esc(c.n)}</b>${appLink(c)}
  <button class="pin" data-pin="${esc(c.n)}" aria-pressed="${on}" aria-label="${on?'Desfijar':'Fijar'} ${esc(c.n)}">${ic('pin')}</button></div>
  ${[].concat(c.tel).map(t=>`<span class="num">${esc(t)}</span>
  <a class="call" href="tel:${esc(t.replace(/\D/g,''))}" aria-label="Llamar a ${esc(c.n)}">${ic('phone')}Llamar</a>`).join('')}</div>`};
