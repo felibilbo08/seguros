@@ -394,8 +394,9 @@ const phList=k=>Object.keys(PH[k]||{}).sort((a,b)=>a-b).flatMap(i=>PH[k][i]);
 const canShareFiles=()=>{try{return !!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]})}catch{return false}};
 const multiFoto=f=>/^Fotograf/.test(f); // "Fotografías del vehículo" admite varias
 function fotosInner(k){
- return FORMS[k].fotos.map((f,i)=>{const a=(PH[k]||{})[i]||[],multi=multiFoto(f);
+ return FORMS[k].fotos.map((f,i)=>{const a=(PH[k]||{})[i]||[],multi=multiFoto(f),st=(PHST[k]||{})[i];
   return `<div class="foto"><div class="foto-h"><b>${f}</b>${a.length?`<span class="ok" aria-label="Cargada">${ic('check')}</span>`:''}</div>
+  ${st==='busy'?'<p class="note" style="margin:8px 0 0">Preparando la foto…</p>':st==='err'?'<p class="err" style="margin:8px 0 0;font-size:14px">No se pudo leer esa foto. Probá sacarla de nuevo con la cámara o elegir otra.</p>':''}
   <div class="thumbs">${a.map((file,j)=>`<span class="th"><img src="${thumb(file)}" alt=""><button type="button" class="rm" data-rm="${i}:${j}" aria-label="Quitar foto">${ic('close')}</button></span>`).join('')}
   <label class="add">${ic('camera')}<span>${a.length?(multi?'Agregar otra':'Cambiar'):'Agregar foto'}</span><input type="file" accept="image/*" data-foto="${i}"${multi?' multiple':''} aria-label="${esc(f)}"></label></div></div>`}).join('');
 }
@@ -785,7 +786,7 @@ view.addEventListener('click',e=>{
  const p=e.target.closest('[data-pin]');
  if(p){const n=p.dataset.pin;pinned=pinned.includes(n)?pinned.filter(x=>x!==n):[...pinned,n];savePins();document.getElementById('cias').innerHTML=ciasHTML();}
  const n=e.target.closest('[data-new]');
- if(n){const k=n.dataset.new;FS[k]={d:fresh(),sent:false,err:false};saveF(k);delete PH[k];show();}
+ if(n){const k=n.dataset.new;FS[k]={d:fresh(),sent:false,err:false};saveF(k);delete PH[k];delete PHST[k];show();}
  // Quitar una foto cargada
  const rm=e.target.closest('[data-rm]');
  if(rm){const k=rm.closest('[data-form]').dataset.form,[i,j]=rm.dataset.rm.split(':').map(Number);
@@ -811,26 +812,39 @@ view.addEventListener('input',e=>{
 // Cada foto se achica (lado mayor 1600 px) y se guarda como JPG con nombre claro:
 // pesa poco y Android la acepta siempre en el menú de compartir.
 const fotoNombre=(label,n)=>norm(label).replace(/^copia (de la |del |de )/,'').replace(/^fotografias del /,'').replace(/ siniestrado$/,'').trim().replace(/\s+/g,'-')+(n?`-${n}`:'')+'.jpg';
-async function prepFoto(file,name){
- try{
-  const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});
-  const s=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
-  c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
-  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
-  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
-  if(blob)return new File([blob],name,{type:'image/jpeg'});
- }catch{}
- return new File([file],name,{type:file.type||'image/jpeg'}); // si no se pudo achicar, va la original
+// Las fotos HEIC (formato de muchos Samsung y iPhone) Chrome no las lee ni las deja compartir:
+// se convierten a JPG con una herramienta que se descarga solo cuando hace falta.
+let HEIC=null;
+const loadHeic=()=>HEIC||=new Promise((ok,no)=>{const s=document.createElement('script');
+ s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';s.onload=()=>ok(window.heic2any);s.onerror=()=>{HEIC=null;no()};document.head.append(s)});
+async function aJpg(src,name){
+ const bmp=await createImageBitmap(src,{imageOrientation:'from-image'});
+ const s=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+ c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+ c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+ if(!blob)throw 0;
+ return new File([blob],name,{type:'image/jpeg'});
 }
+async function prepFoto(file,name){
+ try{return await aJpg(file,name)}catch{}
+ try{const h=await loadHeic(),out=await h({blob:file,toType:'image/jpeg',quality:.9});
+  return await aJpg(Array.isArray(out)?out[0]:out,name)}catch{}
+ return null; // no se pudo leer: se avisa en pantalla y no se manda
+}
+const PHST={}; // PHST[formulario][nº de foto] = 'busy' | 'err'
 // Foto elegida o sacada con la cámara
 view.addEventListener('change',async e=>{
  const inp=e.target.closest('[data-foto]');if(!inp||!inp.files.length)return;
  const k=inp.closest('[data-form]').dataset.form,i=+inp.dataset.foto,label=FORMS[k].fotos[i],multi=multiFoto(label);
  const antes=multi?((PH[k]||{})[i]||[]):[],sel=multi?[...inp.files]:[inp.files[0]];
- const nuevas=await Promise.all(sel.map((f,j)=>prepFoto(f,fotoNombre(label,multi?antes.length+j+1:0))));
+ const redraw=()=>{const box=document.getElementById('fotos-'+k);if(box)box.innerHTML=fotosInner(k)};
+ (PHST[k]||={})[i]='busy';redraw();
+ const nuevas=(await Promise.all(sel.map((f,j)=>prepFoto(f,fotoNombre(label,multi?antes.length+j+1:0))))).filter(Boolean);
+ PHST[k][i]=nuevas.length<sel.length?'err':'';
  PH[k]||={};
- PH[k][i]=[...antes,...nuevas];
- const box=document.getElementById('fotos-'+k);if(box)box.innerHTML=fotosInner(k);
+ PH[k][i]=multi?[...antes,...nuevas]:(nuevas.length?nuevas:(PH[k][i]||[])); // si falló, queda la anterior
+ redraw();
 });
 view.addEventListener('submit',e=>{
  const k=e.target.dataset.form;
