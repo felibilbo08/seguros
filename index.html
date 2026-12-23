@@ -410,6 +410,7 @@ function formHTML(k){
    ?(s.shared?`Ya mandaste ${cuales}.`:`Ahora mandá ${cuales}: tocá el botón y elegí el chat de ${esc(PRODUCTOR)}${PRODUCTOR.endsWith('.')?'':'.'}`)
    :F.fotos.length?'Ahora mandá estas fotos en el mismo chat:':'Seguí la conversación en el chat.'}</span></div></div>
  ${share?`<button class="btn${s.shared?' ghost':''}" type="button" data-share="${k}">${ic('share')}${s.shared?'Volver a mandar las fotos':'Mandar las fotos'}</button><div class="gap"></div>`:''}
+ ${s.shareErr?`<p class="err">No se pudo abrir el menú para compartir. Mandá las fotos desde el chat.<br><small>Motivo: ${esc(s.shareErr)}</small></p><div class="gap"></div>`:''}
  ${falta.length?`${share?'<p class="note">También mandá en el chat:</p>':''}<div class="checks">${falta.map((f,i)=>`<label class="chk"><input type="checkbox" id="${k}-foto-${i}"><span>${f}</span></label>`).join('')}</div>`:''}
  <a class="btn${share&&!s.shared?' ghost':''}" href="https://wa.me/${WA}">${ic('chat')}Abrir el chat</a>
  <div class="gap"></div><button class="btn ghost" type="button" data-new="${k}">${F.otro||'Cargar otro siniestro'}</button>`;
@@ -792,7 +793,11 @@ view.addEventListener('click',e=>{
  // Mandar las fotos: abre el menú de compartir del celular con todas juntas
  const sh=e.target.closest('[data-share]');
  if(sh){const k=sh.dataset.share;
-  navigator.share({files:phList(k)}).then(()=>{FS[k].shared=true;show();}).catch(()=>{});}
+  const files=phList(k);FS[k].shareErr=null;
+  if(!navigator.share){FS[k].shareErr='Este navegador no permite compartir';show();return;}
+  navigator.share({files}).then(()=>{FS[k].shared=true;show();})
+   .catch(err=>{if(err&&err.name==='AbortError')return; // la persona cerró el menú
+    FS[k].shareErr=`${err&&err.name||'Error'}${err&&err.message?': '+err.message:''} · ${files.length} fotos · ${(files.reduce((a,f)=>a+f.size,0)/1048576).toFixed(1)} MB`;show();});}
  const ct=e.target.closest('[data-cat]');if(ct)setCat(ct.dataset.cat);
  const rd=e.target.closest('[data-radio]');if(rd)setRadius(+rd.dataset.radio);
  if(e.target.closest('#relocate'))locate(true);
