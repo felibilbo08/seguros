@@ -94,17 +94,6 @@ h2:first-child{margin-top:6px}
 .pin svg{width:18px;height:18px}
 .pin[aria-pressed=true]{color:var(--acc)}
 .pin[aria-pressed=true] svg{fill:currentColor}
-/* Auxilio: mandar mi ubicación */
-.ubi{border:1px solid var(--line);border-radius:22px;background:var(--soft);padding:16px;margin:4px 0 14px}
-.ubi>button.btn{background:transparent;color:var(--acc);border:1px solid var(--ring)}
-.ubi-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.ubi-h>i{width:42px;height:42px;border-radius:50%;border:1px solid var(--ring);color:var(--acc);display:grid;place-items:center;flex:none}
-.ubi-h b{display:block;font:500 19px/1.2 var(--serif)}
-.ubi-h span{display:block;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
-.ubi .acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
-.ubi .acts .btn{min-height:46px;font-size:15px}
-.ubi .note{margin:10px 2px 0}
-.ubi .err{margin:0 0 10px;font-size:14px}
 .search{position:sticky;top:0;z-index:1;background:var(--bg);padding:6px 0 8px;display:flex;align-items:center}
 .search svg{position:absolute;left:16px;width:18px;height:18px;color:var(--mute);pointer-events:none}
 .search input{padding-left:44px;min-height:50px;border-radius:26px}
@@ -437,32 +426,6 @@ function ciasHTML(){
   +(resto.length?`<h2>${fij.length?'Otras compañías':'Compañías'}</h2>${resto.map(card).join('')}`:'')
   +(!pinned.length&&!q?`<p class="note">Tocá el alfiler para fijar tu compañía arriba.</p>`:'');
 }
-// ───── Auxilio: mandar mi ubicación (link de Google Maps por WhatsApp) ─────
-const U={pos:null,acc:0,busy:false,err:'',copied:false};
-const ubiLink=()=>`https://maps.google.com/?q=${U.pos[0].toFixed(6)},${U.pos[1].toFixed(6)}`;
-function ubiHTML(){
- if(!U.pos||U.busy)return `${U.err?`<p class="err">${U.err}</p>`:''}
-  <button class="btn" type="button" data-ubi${U.busy?' disabled':''}>${ic('near')}${U.busy?'Buscando tu ubicación…':'Mandar mi ubicación'}</button>`;
- const coord=`${U.pos[0].toFixed(5)}, ${U.pos[1].toFixed(5)}`;
- return `<div class="ubi-h"><i>${ic('near')}</i><div><b>Tu ubicación</b><span>${coord}${U.acc?` · precisión ${U.acc<1000?Math.round(U.acc)+' m':(U.acc/1000).toFixed(1).replace('.',',')+' km'}`:''}</span></div></div>
- <a class="btn" href="${wa('Hola, necesito auxilio mecánico. Estoy acá:\n'+ubiLink())}" target="_blank" rel="noopener">${ic('chat')}Mandar a ${esc(PRODUCTOR)}</a>
- <div class="acts">
-  <a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent('Estoy acá:\n'+ubiLink())}" target="_blank" rel="noopener">Otro contacto</a>
-  <button class="btn ghost" type="button" data-ubi-copy>${U.copied?'Copiado':'Copiar link'}</button>
- </div>
- <p class="note"><a href="${ubiLink()}" target="_blank" rel="noopener" style="color:var(--acc)">Ver en el mapa</a> · <a href="#" data-ubi style="color:var(--acc)">Actualizar</a></p>`;
-}
-const ubiDraw=()=>{const el=document.getElementById('ubi');if(el)el.innerHTML=ubiHTML()};
-function ubiBuscar(){
- if(!navigator.geolocation){U.err='Tu celular no permite usar la ubicación.';return ubiDraw();}
- U.busy=true;U.err='';U.copied=false;ubiDraw();
- navigator.geolocation.getCurrentPosition(
-  p=>{U.pos=[p.coords.latitude,p.coords.longitude];U.acc=p.coords.accuracy;U.busy=false;ubiDraw();},
-  err=>{U.busy=false;U.err=err.code===1
-   ?'Necesito permiso de ubicación. Activalo en la configuración del celular y volvé a tocar.'
-   :'No pude obtener tu ubicación. Probá de nuevo, mejor al aire libre.';ubiDraw();},
-  {enableHighAccuracy:true,timeout:20000,maximumAge:30000});
-}
 const V={
 inicio:()=>`
  <a class="sos" href="#auxilio"><div><b>Auxilio mecánico</b><span>Llamar a tu compañía</span></div><i>${ic('tow')}</i></a>
@@ -482,7 +445,6 @@ cerca:()=>`
  <div class="mapbar st"><span id="map-status">Cargando mapa…</span><button class="btn ghost sm" id="relocate" type="button">${ic('locate')}Actualizar</button></div>
  </div><ul id="places" class="places"></ul></div>`,
 auxilio:()=>`
- <div class="ubi" id="ubi">${ubiHTML()}</div>
  <div class="search">${ic('search')}<input id="q" type="search" placeholder="Buscar compañía" autocomplete="off" aria-label="Buscar compañía" value="${esc(q)}"></div>
  <div id="cias">${ciasHTML()}</div>`,
 siniestros:()=>`
@@ -777,10 +739,6 @@ document.addEventListener('click',e=>{
  applyTheme();
 });
 view.addEventListener('click',e=>{
- const ub=e.target.closest('[data-ubi]');if(ub){e.preventDefault();ubiBuscar();}
- if(e.target.closest('[data-ubi-copy]')&&U.pos){
-  const ok=()=>{U.copied=true;ubiDraw();};
-  navigator.clipboard?.writeText(ubiLink()).then(ok,()=>prompt('Copiá el link:',ubiLink()))??prompt('Copiá el link:',ubiLink());}
  const b=e.target.closest('#t-choque,#t-robo');
  if(b){tipo=b.id.slice(2);show();}
  const p=e.target.closest('[data-pin]');
