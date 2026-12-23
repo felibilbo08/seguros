@@ -817,10 +817,18 @@ const fotoNombre=(label,n)=>norm(label).replace(/^copia (de la |del |de )/,'').r
 let HEIC=null;
 const loadHeic=()=>HEIC||=new Promise((ok,no)=>{const s=document.createElement('script');
  s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';s.onload=()=>ok(window.heic2any);s.onerror=()=>{HEIC=null;no()};document.head.append(s)});
+// Abre la foto: primero con createImageBitmap y, si el navegador no puede (algunos iPhone),
+// con una imagen común, que funciona en todos lados y respeta si la foto está girada.
+async function abrirImg(src){
+ try{return await createImageBitmap(src,{imageOrientation:'from-image'})}catch{}
+ const url=URL.createObjectURL(src),img=new Image();
+ try{img.src=url;await img.decode();return img}finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+}
 async function aJpg(src,name){
- const bmp=await createImageBitmap(src,{imageOrientation:'from-image'});
- const s=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
- c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+ const bmp=await abrirImg(src),w=bmp.naturalWidth||bmp.width,h=bmp.naturalHeight||bmp.height;
+ if(!w||!h)throw 0;
+ const s=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');
+ c.width=Math.round(w*s);c.height=Math.round(h*s);
  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
  if(!blob)throw 0;
