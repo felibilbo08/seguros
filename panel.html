@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Publicar novedades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ee,#11161b);--soft:light-dark(#ffffff,#1a2128);--line:light-dark(#e2ddd4,#2a333c);
+--ink:light-dark(#1d1a16,#f1ede6);--mute:light-dark(#6b665e,#8a949e);--acc:light-dark(#23697a,#7fc0cf);--on-acc:light-dark(#ffffff,#0e1418);
+--red:light-dark(#b8372f,#e2766f);--lab:light-dark(#4a463f,#b9c1c9);--ph:light-dark(#9a948a,#6c7782);
+--serif:"Newsreader",Georgia,serif;--sans:"Manrope",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+.wrap{max-width:640px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top small{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+h1{margin:6px 0 0;font:500 36px/1.1 var(--serif)}
+h2{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin:34px 2px 10px}
+.card{padding:20px;border:1px solid var(--line);border-radius:24px;background:var(--soft)}
+label{display:block;font-size:13px;font-weight:600;color:var(--lab);margin:0 2px 6px}
+label+input,label+textarea{margin-bottom:16px}
+input,textarea{width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font:16px var(--sans)}
+input::placeholder,textarea::placeholder{color:var(--ph)}
+textarea{min-height:140px;resize:vertical;line-height:1.5}
+input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:0 22px;border:0;border-radius:25px;background:var(--acc);color:var(--on-acc);font:700 16px var(--sans);cursor:pointer}
+.btn:disabled{opacity:.6;cursor:default}
+.link{border:0;background:none;color:var(--mute);font:600 14px var(--sans);cursor:pointer;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.msg{margin:12px 2px 0;font-size:14px;font-weight:600}
+.msg.err{color:var(--red)}.msg.ok{color:var(--acc)}
+.count{float:right;font-weight:500;color:var(--mute)}
+.nov{padding:18px 20px;border:1px solid var(--line);border-radius:22px;background:var(--soft);margin-bottom:10px}
+.nov time{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+.nov b{display:block;margin-top:6px;font:500 21px/1.2 var(--serif)}
+.nov p{margin:6px 0 0;color:var(--lab);font-size:15px;white-space:pre-line}
+.nov .acts{display:flex;gap:18px;margin-top:6px}
+.nov .del{color:var(--red)}
+.note{color:var(--mute);font-size:14px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+ <!-- Entrar -->
+ <section id="login" hidden>
+  <small style="font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)">Productores</small>
+  <h1>Publicar novedades</h1>
+  <p class="note">Entrá con tu usuario para escribir las novedades que ven tus clientes en la app.</p>
+  <form id="f-login" class="card">
+   <label for="email">Mail</label><input id="email" type="email" autocomplete="username" required>
+   <label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" required>
+   <button class="btn" type="submit">Entrar</button>
+   <p class="msg err" id="m-login" hidden></p>
+  </form>
+ </section>
+
+ <!-- Panel -->
+ <section id="panel" hidden>
+  <div class="top"><div><small id="prod"></small><h1>Novedades</h1></div><button class="link" id="salir" type="button">Salir</button></div>
+
+  <h2>Nueva novedad</h2>
+  <form id="f-nov" class="card">
+   <label for="titulo">Título <span class="count" id="c-tit"></span></label>
+   <input id="titulo" maxlength="120" placeholder="Ej.: Feriado del lunes" required>
+   <label for="texto">Texto</label>
+   <textarea id="texto" maxlength="2000" placeholder="Lo que quieras contarles a tus clientes"></textarea>
+   <button class="btn" type="submit" id="b-pub">Publicar</button>
+   <button class="link" type="button" id="cancelar" hidden>Cancelar edición</button>
+   <p class="msg" id="m-nov" hidden></p>
+  </form>
+
+  <h2>Publicadas</h2>
+  <div id="lista"></div>
+
+  <h2>Tu cuenta</h2>
+  <form id="f-pass" class="card">
+   <label for="np">Contraseña nueva</label><input id="np" type="password" autocomplete="new-password" minlength="8" required>
+   <button class="btn" type="submit">Cambiar contraseña</button>
+   <p class="msg" id="m-pass" hidden></p>
+  </form>
+  <p class="note" style="margin-top:24px"><a href="./" style="color:var(--acc)">Abrir la app</a></p>
+ </section>
+
+</div>
+<script>
+{
+const URL_='https://pkzknqbwbltpbfknvupv.supabase.co',KEY='sb_publishable_8QFz2-CZOOX5l7Ebzhvm7w_u28BuwLa';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fecha=s=>{const d=new Date(s);return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`};
+let ses=null,prod=null,editando=null,NOV=[];
+try{ses=JSON.parse(localStorage.getItem('panel-ses'))}catch{}
+const guardar=s=>{ses=s;try{s?localStorage.setItem('panel-ses',JSON.stringify(s)):localStorage.removeItem('panel-ses')}catch{}};
+const msg=(el,t,ok)=>{const m=$(el);m.textContent=t;m.className='msg '+(ok?'ok':'err');m.hidden=!t};
+
+async function auth(path,body){
+ const r=await fetch(`${URL_}/auth/v1/${path}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw j;
+ return {access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000};
+}
+async function token(){
+ if(!ses)throw {sin:1};
+ if(Date.now()>ses.exp){try{guardar(await auth('token?grant_type=refresh_token',{refresh_token:ses.refresh}))}catch(e){guardar(null);throw {sin:1}}}
+ return ses.access;
+}
+async function api(path,opt={}){
+ const t=await token();
+ const r=await fetch(`${URL_}${path}`,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}});
+ if(r.status===401){guardar(null);ver();throw {sin:1}}
+ if(!r.ok)throw await r.json().catch(()=>({}));
+ return r.status===204?null:r.json();
+}
+
+async function ver(){
+ if(!ses){$('login').hidden=false;$('panel').hidden=true;return}
+ try{
+  const p=await api('/rest/v1/productor_admins?select=productor,productores(nombre)');
+  if(!p.length){guardar(null);$('login').hidden=false;$('panel').hidden=true;msg('m-login','Tu usuario no tiene permiso para publicar.');return}
+  prod=p[0];$('prod').textContent=prod.productores?.nombre||prod.productor;
+  $('login').hidden=true;$('panel').hidden=false;
+  await cargar();
+ }catch(e){if(!e.sin)msg('m-login','No se pudo conectar. Probá de nuevo.');$('login').hidden=false;$('panel').hidden=true}
+}
+async function cargar(){
+ NOV=await api(`/rest/v1/novedades?productor=eq.${encodeURIComponent(prod.productor)}&select=id,titulo,texto,fecha&order=fecha.desc`);
+ $('lista').innerHTML=NOV.length?NOV.map(n=>`<article class="nov"><time>${fecha(n.fecha)}</time><b>${esc(n.titulo)}</b>${n.texto?`<p>${esc(n.texto)}</p>`:''}
+  <div class="acts"><button class="link" data-edit="${n.id}" type="button">Editar</button><button class="link del" data-del="${n.id}" type="button">Borrar</button></div></article>`).join('')
+  :'<p class="note">Todavía no publicaste novedades.</p>';
+}
+function modoEditar(n){
+ editando=n?n.id:null;
+ $('titulo').value=n?n.titulo:'';$('texto').value=n?n.texto:'';
+ $('b-pub').textContent=n?'Guardar cambios':'Publicar';$('cancelar').hidden=!n;contar();
+ if(n)$('f-nov').scrollIntoView({behavior:'smooth',block:'center'});
+}
+const contar=()=>{$('c-tit').textContent=`${$('titulo').value.length}/120`};
+$('titulo').addEventListener('input',contar);
+
+$('f-login').addEventListener('submit',async e=>{
+ e.preventDefault();msg('m-login','');
+ try{guardar(await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('pass').value}));$('pass').value='';ver()}
+ catch(err){msg('m-login',err.error_code==='invalid_credentials'||err.error==='invalid_grant'?'Mail o contraseña incorrectos.':'No se pudo entrar. Probá de nuevo.')}
+});
+$('f-nov').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const titulo=$('titulo').value.trim(),texto=$('texto').value.trim();
+ if(!titulo)return;
+ $('b-pub').disabled=true;msg('m-nov','');
+ try{
+  if(editando)await api(`/rest/v1/novedades?id=eq.${editando}`,{method:'PATCH',body:JSON.stringify({titulo,texto})});
+  else await api('/rest/v1/novedades',{method:'POST',body:JSON.stringify({productor:prod.productor,titulo,texto})});
+  msg('m-nov',editando?'Cambios guardados.':'Publicada. Tus clientes ya la ven en la app.',true);
+  modoEditar(null);await cargar();
+ }catch(err){if(!err.sin)msg('m-nov','No se pudo publicar. Probá de nuevo.')}
+ $('b-pub').disabled=false;
+});
+$('cancelar').addEventListener('click',()=>modoEditar(null));
+$('lista').addEventListener('click',async e=>{
+ const ed=e.target.closest('[data-edit]');if(ed){modoEditar(NOV.find(n=>n.id==ed.dataset.edit));msg('m-nov','');return}
+ const d=e.target.closest('[data-del]');if(!d)return;
+ const n=NOV.find(x=>x.id==d.dataset.del);
+ if(!confirm(`¿Borrar "${n.titulo}"? Tus clientes dejan de verla.`))return;
+ try{await api(`/rest/v1/novedades?id=eq.${n.id}`,{method:'DELETE'});if(editando===n.id)modoEditar(null);await cargar()}catch{}
+});
+$('f-pass').addEventListener('submit',async e=>{
+ e.preventDefault();msg('m-pass','');
+ try{await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:$('np').value})});$('np').value='';msg('m-pass','Contraseña cambiada.',true)}
+ catch(err){if(!err.sin)msg('m-pass',err.error_code==='same_password'?'Es igual a la actual.':'No se pudo cambiar. Usá al menos 8 caracteres.')}
+});
+$('salir').addEventListener('click',()=>{guardar(null);modoEditar(null);ver()});
+ver();
+}
+</script>
+</body>
+</html>
