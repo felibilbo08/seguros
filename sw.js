@@ -1,6 +1,6 @@
 // Service worker: permite instalar la app y abrirla sin conexión.
 // Siempre busca la versión nueva primero; si no hay internet, usa la última guardada.
-const CACHE = 'seguros-v29';
+const CACHE = 'seguros-v30';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
