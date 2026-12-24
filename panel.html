@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Publicar novedades</title>
+<title>Panel – App de seguros</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,35 +12,61 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f3ee,#11161b);--soft:light-dark(#ffffff,#1a2128);--line:light-dark(#e2ddd4,#2a333c);
 --ink:light-dark(#1d1a16,#f1ede6);--mute:light-dark(#6b665e,#8a949e);--acc:light-dark(#23697a,#7fc0cf);--on-acc:light-dark(#ffffff,#0e1418);
---red:light-dark(#b8372f,#e2766f);--lab:light-dark(#4a463f,#b9c1c9);--ph:light-dark(#9a948a,#6c7782);
+--red:light-dark(#b8372f,#e2766f);--lab:light-dark(#4a463f,#b9c1c9);--ph:light-dark(#9a948a,#6c7782);--ring:light-dark(#b9d6dd,#2f5f6b);
 --serif:"Newsreader",Georgia,serif;--sans:"Manrope",system-ui,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
-.wrap{max-width:640px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px 60px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.top small{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
+.wrap{max-width:680px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top,0px)) 20px 70px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
 h1{margin:6px 0 0;font:500 36px/1.1 var(--serif)}
 h2{font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin:34px 2px 10px}
 .card{padding:20px;border:1px solid var(--line);border-radius:24px;background:var(--soft)}
 label{display:block;font-size:13px;font-weight:600;color:var(--lab);margin:0 2px 6px}
-label+input,label+textarea{margin-bottom:16px}
+.f{margin-bottom:16px}
 input,textarea{width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font:16px var(--sans)}
 input::placeholder,textarea::placeholder{color:var(--ph)}
-textarea{min-height:140px;resize:vertical;line-height:1.5}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
 input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:0 22px;border:0;border-radius:25px;background:var(--acc);color:var(--on-acc);font:700 16px var(--sans);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:0 22px;border:0;border-radius:25px;background:var(--acc);color:var(--on-acc);font:700 16px var(--sans);cursor:pointer;text-decoration:none}
+.btn.sec{background:transparent;color:var(--acc);border:1px solid var(--line)}
+.btn.auto{width:auto}
 .btn:disabled{opacity:.6;cursor:default}
 .link{border:0;background:none;color:var(--mute);font:600 14px var(--sans);cursor:pointer;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+.link.del{color:var(--red)}
 .msg{margin:12px 2px 0;font-size:14px;font-weight:600}
 .msg.err{color:var(--red)}.msg.ok{color:var(--acc)}
 .count{float:right;font-weight:500;color:var(--mute)}
+.note{color:var(--mute);font-size:14px;margin:6px 2px 0}
 .nov{padding:18px 20px;border:1px solid var(--line);border-radius:22px;background:var(--soft);margin-bottom:10px}
 .nov time{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
 .nov b{display:block;margin-top:6px;font:500 21px/1.2 var(--serif)}
 .nov p{margin:6px 0 0;color:var(--lab);font-size:15px;white-space:pre-line}
-.nov .acts{display:flex;gap:18px;margin-top:6px}
-.nov .del{color:var(--red)}
-.note{color:var(--mute);font-size:14px}
+.acts{display:flex;gap:18px;flex-wrap:wrap}
+/* Lista de productores */
+.search{position:relative;margin:18px 0 14px}
+.search input{padding-left:46px;border-radius:26px;background:var(--soft)}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.prod{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:22px;background:var(--soft);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.prod:hover{border-color:var(--mute)}
+.prod b{display:block;font:500 20px/1.2 var(--serif)}
+.prod span{display:block;color:var(--mute);font-size:13px}
+.prod div{flex:1}
+.logo{display:grid;place-items:center;flex:none;width:52px;height:52px;padding:6px;border-radius:50%;background:#fff;overflow:hidden}
+.logo img,.logo svg{width:100%;height:100%;object-fit:contain}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Ficha */
+.logorow{display:flex;align-items:center;gap:16px}
+.logorow .logo{width:84px;height:84px;padding:10px}
+.cias{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.chk{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer;font-size:15px;margin:0;color:var(--ink);font-weight:500}
+.chk input{width:18px;height:18px;accent-color:var(--acc);flex:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.share{display:flex;gap:8px;align-items:center;padding:12px 14px;border:1px dashed var(--ring);border-radius:16px;word-break:break-all;font-size:14px}
+.share a{flex:1;color:var(--acc)}
+.acc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.acc:last-child{border-bottom:0}
+.cred{margin-top:12px;padding:14px;border-radius:16px;background:var(--bg);font-size:14px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -48,58 +74,116 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 <div class="wrap">
 
  <!-- Entrar -->
- <section id="login" hidden>
-  <small style="font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)">Productores</small>
-  <h1>Publicar novedades</h1>
-  <p class="note">Entrá con tu usuario para escribir las novedades que ven tus clientes en la app.</p>
-  <form id="f-login" class="card">
-   <label for="email">Mail</label><input id="email" type="email" autocomplete="username" required>
-   <label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" required>
+ <section id="v-login" hidden>
+  <div class="kicker">Productores</div>
+  <h1>Entrar al panel</h1>
+  <p class="note">Con tu usuario podés publicar las novedades que ven tus clientes en la app.</p>
+  <form id="f-login" class="card" style="margin-top:16px">
+   <div class="f"><label for="email">Mail</label><input id="email" type="email" autocomplete="username" required></div>
+   <div class="f"><label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" required></div>
    <button class="btn" type="submit">Entrar</button>
    <p class="msg err" id="m-login" hidden></p>
   </form>
  </section>
 
- <!-- Panel -->
- <section id="panel" hidden>
-  <div class="top"><div><small id="prod"></small><h1>Novedades</h1></div><button class="link" id="salir" type="button">Salir</button></div>
+ <!-- Administrador: lista de productores -->
+ <section id="v-lista" hidden>
+  <div class="top"><div><div class="kicker">Administración</div><h1>Productores</h1></div><button class="link" data-salir type="button">Salir</button></div>
+  <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="buscar" type="search" placeholder="Buscar por nombre" autocomplete="off"></div>
+  <div id="prods"></div>
+  <button class="btn" id="nuevo" type="button" style="margin-top:8px">+ Nuevo productor</button>
+ </section>
 
+ <!-- Administrador: ficha de un productor -->
+ <section id="v-ficha" hidden>
+  <div class="top"><button class="link" id="volver" type="button">← Productores</button><button class="link" data-salir type="button">Salir</button></div>
+  <h1 id="f-titulo">Nuevo productor</h1>
+
+  <h2>Datos</h2>
+  <form id="f-ficha" class="card">
+   <div class="f"><label for="p-nombre">Nombre</label><input id="p-nombre" maxlength="60" placeholder="Ej.: Pérez Seguros" required></div>
+   <div class="f"><label for="p-sub">Subtítulo</label><input id="p-sub" maxlength="40" placeholder="Seguros Generales"></div>
+   <div class="f"><label for="p-wa">WhatsApp (con código de área)</label><input id="p-wa" inputmode="tel" placeholder="Ej.: 11 4992-7925" required></div>
+   <div class="f"><label>Logo</label>
+    <div class="logorow"><span class="logo" id="p-logo"></span>
+     <div><label class="btn sec auto" style="margin:0;color:var(--acc)">Subir imagen<input id="p-file" type="file" accept="image/*" hidden></label>
+     <button class="link del" id="p-sinlogo" type="button" hidden>Quitar logo</button>
+     <p class="note" id="p-letra-note">Sin logo se usa el escudo con la inicial.</p></div></div>
+   </div>
+   <div class="f"><label>Compañías</label><div class="cias" id="p-cias"></div>
+    <details style="margin-top:10px"><summary class="link" style="display:inline">Agregar una compañía que no está</summary>
+     <div class="row2" style="margin-top:10px"><input id="c-nombre" placeholder="Nombre"><input id="c-tel" placeholder="Teléfono de auxilio"></div>
+     <button class="btn sec" id="c-add" type="button" style="margin-top:10px">Agregar a la lista</button>
+    </details>
+   </div>
+   <button class="btn" type="submit" id="b-guardar">Guardar</button>
+   <p class="msg" id="m-ficha" hidden></p>
+  </form>
+
+  <div id="ficha-extra" hidden>
+   <h2>Link de su app</h2>
+   <div class="card">
+    <div class="share"><a id="p-link" target="_blank" rel="noopener"></a><button class="link" id="copiar" type="button">Copiar</button></div>
+    <p class="note">Este link se lo pasás al productor para que lo comparta con sus clientes.</p>
+   </div>
+
+   <h2>Cuentas que publican novedades</h2>
+   <div class="card">
+    <div id="cuentas"></div>
+    <form id="f-cuenta" style="margin-top:14px">
+     <div class="f"><label for="a-mail">Mail</label><input id="a-mail" type="email" autocomplete="off" required></div>
+     <div class="f"><label for="a-pass">Contraseña inicial</label><div style="display:flex;gap:8px"><input id="a-pass" autocomplete="off" minlength="8"><button class="btn sec auto" id="a-gen" type="button">Generar</button></div></div>
+     <button class="btn" type="submit">Crear cuenta</button>
+     <p class="msg" id="m-cuenta" hidden></p>
+     <div class="cred" id="a-cred" hidden></div>
+    </form>
+   </div>
+  </div>
+ </section>
+
+ <!-- Novedades (productor, o administrador dentro de una ficha) -->
+ <section id="v-nov" hidden>
+  <div class="top" id="nov-top"><div><div class="kicker" id="prod"></div><h1>Novedades</h1></div><button class="link" data-salir type="button">Salir</button></div>
   <h2>Nueva novedad</h2>
   <form id="f-nov" class="card">
-   <label for="titulo">Título <span class="count" id="c-tit"></span></label>
-   <input id="titulo" maxlength="120" placeholder="Ej.: Feriado del lunes" required>
-   <label for="texto">Texto</label>
-   <textarea id="texto" maxlength="2000" placeholder="Lo que quieras contarles a tus clientes"></textarea>
+   <div class="f"><label for="titulo">Título <span class="count" id="c-tit"></span></label><input id="titulo" maxlength="120" placeholder="Ej.: Feriado del lunes" required></div>
+   <div class="f"><label for="texto">Texto</label><textarea id="texto" maxlength="2000" placeholder="Lo que quieras contarles a tus clientes"></textarea></div>
    <button class="btn" type="submit" id="b-pub">Publicar</button>
    <button class="link" type="button" id="cancelar" hidden>Cancelar edición</button>
    <p class="msg" id="m-nov" hidden></p>
   </form>
-
   <h2>Publicadas</h2>
   <div id="lista"></div>
+ </section>
 
+ <!-- Cuenta -->
+ <section id="v-cuenta" hidden>
   <h2>Tu cuenta</h2>
   <form id="f-pass" class="card">
-   <label for="np">Contraseña nueva</label><input id="np" type="password" autocomplete="new-password" minlength="8" required>
-   <button class="btn" type="submit">Cambiar contraseña</button>
+   <div class="f"><label for="np">Contraseña nueva</label><input id="np" type="password" autocomplete="new-password" minlength="8" required></div>
+   <button class="btn sec" type="submit">Cambiar contraseña</button>
    <p class="msg" id="m-pass" hidden></p>
   </form>
-  <p class="note" style="margin-top:24px"><a href="./" style="color:var(--acc)">Abrir la app</a></p>
  </section>
 
 </div>
 <script>
 {
 const URL_='https://pkzknqbwbltpbfknvupv.supabase.co',KEY='sb_publishable_8QFz2-CZOOX5l7Ebzhvm7w_u28BuwLa';
+const APP='https://felibilbo08.github.io/seguros/';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const fecha=s=>{const d=new Date(s);return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`};
-let ses=null,prod=null,editando=null,NOV=[];
-try{ses=JSON.parse(localStorage.getItem('panel-ses'))}catch{}
-const guardar=s=>{ses=s;try{s?localStorage.setItem('panel-ses',JSON.stringify(s)):localStorage.removeItem('panel-ses')}catch{}};
-const msg=(el,t,ok)=>{const m=$(el);m.textContent=t;m.className='msg '+(ok?'ok':'err');m.hidden=!t};
+const msg=(el,t,ok)=>{const m=$(el);m.textContent=t||'';m.className='msg '+(ok?'ok':'err');m.hidden=!t};
+const shield=l=>`<svg viewBox="0 0 100 100"><path d="M50 6 L85 18 V45 C85 68 70 83 50 93 C30 83 15 68 15 45 V18 Z" fill="#fff" stroke="#1b1f24" stroke-width="4.5" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="IBM Plex Serif,Georgia,serif" font-weight="600" font-size="42" fill="#1b1f24">${esc(l)}</text><path d="M35 69 H67 L64 75 H32 Z" fill="#2a7d95"/></svg>`;
+const logoHTML=p=>p.logo?`<img src="${esc(p.logo)}" alt="">`:shield(p.letra||(p.nombre||'?').trim()[0]?.toUpperCase()||'?');
+const linkApp=id=>id==='bilbao'?APP:`${APP}?p=${encodeURIComponent(id)}`;
 
+/* ---------- Sesión ---------- */
+let ses=null;try{ses=JSON.parse(localStorage.getItem('panel-ses'))}catch{}
+const guardarSes=s=>{ses=s;try{s?localStorage.setItem('panel-ses',JSON.stringify(s)):localStorage.removeItem('panel-ses')}catch{}};
 async function auth(path,body){
  const r=await fetch(`${URL_}/auth/v1/${path}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({}));
@@ -108,75 +192,210 @@ async function auth(path,body){
 }
 async function token(){
  if(!ses)throw {sin:1};
- if(Date.now()>ses.exp){try{guardar(await auth('token?grant_type=refresh_token',{refresh_token:ses.refresh}))}catch(e){guardar(null);throw {sin:1}}}
+ if(Date.now()>ses.exp){try{guardarSes(await auth('token?grant_type=refresh_token',{refresh_token:ses.refresh}))}catch{guardarSes(null);throw {sin:1}}}
  return ses.access;
 }
 async function api(path,opt={}){
  const t=await token();
- const r=await fetch(`${URL_}${path}`,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}});
- if(r.status===401){guardar(null);ver();throw {sin:1}}
- if(!r.ok)throw await r.json().catch(()=>({}));
- return r.status===204?null:r.json();
+ const r=await fetch(`${URL_}${path}`,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+t,...(opt.body instanceof Blob?{}:{'Content-Type':'application/json'}),...(opt.headers||{})}});
+ if(r.status===401){guardarSes(null);inicio();throw {sin:1}}
+ const j=r.status===204?null:await r.json().catch(()=>null);
+ if(!r.ok)throw j||{};
+ return j;
 }
+const cuentasFn=b=>api('/functions/v1/cuentas',{method:'POST',body:JSON.stringify(b)});
 
-async function ver(){
- if(!ses){$('login').hidden=false;$('panel').hidden=true;return}
+/* ---------- Pantallas ---------- */
+let SUPER=false,PRODS=[],CIAS=[],CUENTAS=[],actual=null,novProd=null;
+const VISTAS=['v-login','v-lista','v-ficha','v-nov','v-cuenta'];
+const mostrar=(...ids)=>{VISTAS.forEach(v=>$(v).hidden=!ids.includes(v));scrollTo(0,0)};
+
+async function inicio(){
+ if(!ses){mostrar('v-login');return}
  try{
+  SUPER=!!(await api('/rest/v1/super_admins?select=user_id')).length;
+  if(SUPER){await cargarTodo();verLista();return}
   const p=await api('/rest/v1/productor_admins?select=productor,productores(nombre)');
-  if(!p.length){guardar(null);$('login').hidden=false;$('panel').hidden=true;msg('m-login','Tu usuario no tiene permiso para publicar.');return}
-  prod=p[0];$('prod').textContent=prod.productores?.nombre||prod.productor;
-  $('login').hidden=true;$('panel').hidden=false;
-  await cargar();
- }catch(e){if(!e.sin)msg('m-login','No se pudo conectar. Probá de nuevo.');$('login').hidden=false;$('panel').hidden=true}
+  if(!p.length){guardarSes(null);mostrar('v-login');msg('m-login','Tu usuario no tiene permiso para publicar.');return}
+  novProd={id:p[0].productor,nombre:p[0].productores?.nombre||p[0].productor};
+  $('nov-top').hidden=false;$('prod').textContent=novProd.nombre;
+  mostrar('v-nov','v-cuenta');await cargarNov();
+ }catch(e){if(!e.sin){mostrar('v-login');msg('m-login','No se pudo conectar. Probá de nuevo.')}}
 }
-async function cargar(){
- NOV=await api(`/rest/v1/novedades?productor=eq.${encodeURIComponent(prod.productor)}&select=id,titulo,texto,fecha&order=fecha.desc`);
+async function cargarTodo(){
+ [PRODS,CIAS]=await Promise.all([api('/rest/v1/productores?select=*&order=nombre'),api('/rest/v1/companias?select=*&order=nombre')]);
+ try{CUENTAS=await cuentasFn({accion:'listar'})}catch{CUENTAS=[]}
+}
+function verLista(){
+ mostrar('v-lista','v-cuenta');pintarLista();
+}
+function pintarLista(){
+ const q=norm($('buscar').value.trim());
+ const l=PRODS.filter(p=>norm(p.nombre).includes(q));
+ $('prods').innerHTML=l.length?l.map(p=>`<button class="prod" type="button" data-prod="${esc(p.id)}"><span class="logo">${logoHTML(p)}</span><div><b>${esc(p.nombre)}</b><span>${esc(p.whatsapp_visible||'Sin WhatsApp')} · ${CUENTAS.filter(c=>c.productor===p.id).length} cuenta(s)</span></div><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')
+  :`<p class="note">${PRODS.length?'No hay productores con ese nombre.':'Todavía no hay productores.'}</p>`;
+}
+$('buscar').addEventListener('input',pintarLista);
+$('prods').addEventListener('click',e=>{const b=e.target.closest('[data-prod]');if(b)verFicha(PRODS.find(p=>p.id===b.dataset.prod))});
+$('nuevo').addEventListener('click',()=>verFicha(null));
+$('volver').addEventListener('click',()=>{verLista()});
+
+/* ---------- Ficha ---------- */
+let logoNuevo=null,sinLogo=false;
+function verFicha(p){
+ actual=p;logoNuevo=null;sinLogo=false;
+ $('f-titulo').textContent=p?p.nombre:'Nuevo productor';
+ $('p-nombre').value=p?.nombre||'';$('p-sub').value=p?.subtitulo||'Seguros Generales';$('p-wa').value=p?.whatsapp_visible||'';
+ pintarLogo();pintarCias(p?.companias||CIAS.map(c=>c.nombre));
+ msg('m-ficha','');msg('m-cuenta','');$('a-cred').hidden=true;$('f-cuenta').reset();
+ $('ficha-extra').hidden=!p;
+ if(p){$('p-link').href=$('p-link').textContent=linkApp(p.id);pintarCuentas();novProd={id:p.id,nombre:p.nombre};$('nov-top').hidden=true;mostrar('v-ficha','v-nov');cargarNov()}
+ else mostrar('v-ficha');
+}
+function pintarLogo(){
+ const nombre=$('p-nombre').value||actual?.nombre||'?';
+ const src=logoNuevo?URL.createObjectURL(logoNuevo):(!sinLogo&&actual?.logo)||null;
+ $('p-logo').innerHTML=src?`<img src="${esc(src)}" alt="">`:shield(nombre.trim()[0]?.toUpperCase()||'?');
+ $('p-sinlogo').hidden=!src;$('p-letra-note').hidden=!!src;
+}
+$('p-nombre').addEventListener('input',()=>{if(!logoNuevo&&(sinLogo||!actual?.logo))pintarLogo()});
+$('p-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{logoNuevo=await aPNG(f,512);sinLogo=false;pintarLogo()}catch{msg('m-ficha','No se pudo leer esa imagen. Probá con un PNG o JPG.')}e.target.value=''});
+$('p-sinlogo').addEventListener('click',()=>{logoNuevo=null;sinLogo=true;pintarLogo()});
+function pintarCias(sel){
+ $('p-cias').innerHTML=CIAS.map(c=>`<label class="chk"><input type="checkbox" value="${esc(c.nombre)}"${sel.includes(c.nombre)?' checked':''}>${esc(c.nombre)}</label>`).join('');
+}
+$('c-add').addEventListener('click',async()=>{
+ const nombre=$('c-nombre').value.trim(),tel=$('c-tel').value.trim();if(!nombre)return;
+ try{await api('/rest/v1/companias',{method:'POST',body:JSON.stringify({nombre,tel})});
+  const sel=[...$('p-cias').querySelectorAll('input:checked')].map(i=>i.value);
+  CIAS=await api('/rest/v1/companias?select=*&order=nombre');pintarCias([...sel,nombre]);$('c-nombre').value=$('c-tel').value='';
+ }catch(e){msg('m-ficha',e.code==='23505'?'Esa compañía ya está en la lista.':'No se pudo agregar la compañía.')}
+});
+
+// Imagen → PNG cuadrado (fondo blanco opcional), para logos e íconos
+function cargarImg(src){return new Promise((ok,mal)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=mal;i.src=src})}
+async function aPNG(file,max){
+ const img=await cargarImg(URL.createObjectURL(file));
+ const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');
+ c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ return new Promise(ok=>c.toBlob(ok,'image/png'));
+}
+async function icono(size,logoSrc,letra){
+ const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,size,size);
+ const src=logoSrc||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(shield(letra).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" '));
+ const img=await cargarImg(src);
+ const box=size*0.64,k=Math.min(box/img.width,box/img.height),w=img.width*k,h=img.height*k;
+ g.drawImage(img,(size-w)/2,(size-h)/2,w,h);
+ return new Promise(ok=>c.toBlob(ok,'image/png'));
+}
+const subir=(path,blob)=>api(`/storage/v1/object/logos/${path}`,{method:'POST',body:blob,headers:{'x-upsert':'true','Content-Type':'image/png','cache-control':'3600'}});
+const publica=path=>`${URL_}/storage/v1/object/public/logos/${path}?v=${Date.now()}`;
+function slug(n){let s=norm(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'productor';let x=s,i=2;while(PRODS.some(p=>p.id===x))x=`${s}-${i++}`;return x}
+function waDigits(v){let d=v.replace(/\D/g,'');if(d.startsWith('54'))d=d.slice(2);if(d.startsWith('9'))d=d.slice(1);if(d.startsWith('0'))d=d.slice(1);return d.length>=10?'549'+d:null}
+
+$('f-ficha').addEventListener('submit',async e=>{
+ e.preventDefault();msg('m-ficha','');
+ const nombre=$('p-nombre').value.trim(),wa=waDigits($('p-wa').value);
+ if(!wa){msg('m-ficha','Revisá el WhatsApp: tiene que tener el código de área (10 números, ej. 11 4992-7925).');return}
+ $('b-guardar').disabled=true;
+ try{
+  const id=actual?.id||slug(nombre);
+  const d={nombre,subtitulo:$('p-sub').value.trim()||'Seguros Generales',whatsapp:wa,whatsapp_visible:$('p-wa').value.trim(),
+   letra:nombre[0].toUpperCase(),companias:[...$('p-cias').querySelectorAll('input:checked')].map(i=>i.value)};
+  if(logoNuevo){await subir(`${id}/logo.png`,logoNuevo);d.logo=publica(`${id}/logo.png`)}
+  else if(sinLogo)d.logo=null;
+  // Íconos para instalar la app (se regeneran al guardar)
+  const lsrc=logoNuevo?URL.createObjectURL(logoNuevo):(d.logo===undefined?actual?.logo:d.logo)||null;
+  await subir(`${id}/icon-512.png`,await icono(512,lsrc,d.letra));
+  await subir(`${id}/icon-192.png`,await icono(192,lsrc,d.letra));
+  d.icono=publica(`${id}/icon-512.png`);
+  if(actual)await api(`/rest/v1/productores?id=eq.${encodeURIComponent(id)}`,{method:'PATCH',body:JSON.stringify(d)});
+  else await api('/rest/v1/productores',{method:'POST',body:JSON.stringify({id,...d})});
+  await cargarTodo();
+  const nuevo=!actual;verFicha(PRODS.find(p=>p.id===id));
+  msg('m-ficha',nuevo?'Productor creado. Abajo tenés el link de su app.':'Cambios guardados.',true);
+ }catch(err){if(!err.sin)msg('m-ficha','No se pudo guardar. Probá de nuevo.')}
+ $('b-guardar').disabled=false;
+});
+$('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('p-link').textContent);$('copiar').textContent='Copiado';setTimeout(()=>$('copiar').textContent='Copiar',1500)}catch{}});
+
+/* ---------- Cuentas ---------- */
+function pintarCuentas(){
+ const l=CUENTAS.filter(c=>c.productor===actual.id);
+ $('cuentas').innerHTML=l.length?l.map(c=>`<div class="acc"><span>${esc(c.email)}</span><span class="acts"><button class="link" type="button" data-clave="${c.user_id}">Nueva contraseña</button><button class="link del" type="button" data-quitar="${c.user_id}">Quitar</button></span></div>`).join('')
+  :'<p class="note" style="margin:0">Todavía no hay cuentas. Creá una para que el productor pueda publicar novedades.</p>';
+}
+const genPass=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(8));r.forEach(n=>s+=a[n%a.length]);return s.slice(0,4)+'-'+s.slice(4)};
+$('a-gen').addEventListener('click',()=>{$('a-pass').value=genPass()});
+const credHTML=(mail,pw)=>`Pasale estos datos al productor:<br><b>Página:</b> ${esc(location.href.split('#')[0].split('?')[0])}<br><b>Mail:</b> ${esc(mail)}<br><b>Contraseña:</b> ${esc(pw)}<br><button class="link" type="button" id="cred-copy">Copiar todo</button>`;
+$('f-cuenta').addEventListener('submit',async e=>{
+ e.preventDefault();msg('m-cuenta','');$('a-cred').hidden=true;
+ const email=$('a-mail').value.trim(),pw=$('a-pass').value||genPass();
+ try{
+  const r=await cuentasFn({accion:'crear',email,password:pw,productor:actual.id});
+  CUENTAS=await cuentasFn({accion:'listar'});pintarCuentas();$('f-cuenta').reset();
+  if(r.existia)msg('m-cuenta','Ese mail ya tenía cuenta: ahora también puede publicar para este productor (con su contraseña de siempre).',true);
+  else{$('a-cred').innerHTML=credHTML(email,pw);$('a-cred').hidden=false}
+ }catch(err){if(!err.sin)msg('m-cuenta',err.error==='contraseña corta'?'La contraseña tiene que tener al menos 8 caracteres.':'No se pudo crear la cuenta. Revisá el mail.')}
+});
+$('a-cred').addEventListener('click',async e=>{if(e.target.id!=='cred-copy')return;try{await navigator.clipboard.writeText($('a-cred').innerText.replace('Copiar todo','').trim());e.target.textContent='Copiado'}catch{}});
+$('cuentas').addEventListener('click',async e=>{
+ const q=e.target.closest('[data-quitar]'),k=e.target.closest('[data-clave]');
+ const c=CUENTAS.find(x=>x.user_id===(q||k)?.dataset[q?'quitar':'clave']);if(!c)return;
+ if(q){if(!confirm(`¿Quitar a ${c.email}? Ya no va a poder publicar novedades.`))return;
+  try{await cuentasFn({accion:'quitar',user_id:c.user_id,productor:actual.id});CUENTAS=await cuentasFn({accion:'listar'});pintarCuentas()}catch{}}
+ if(k){const pw=genPass();if(!confirm(`¿Darle una contraseña nueva a ${c.email}? La anterior deja de funcionar.`))return;
+  try{await cuentasFn({accion:'clave',user_id:c.user_id,password:pw});$('a-cred').innerHTML=credHTML(c.email,pw);$('a-cred').hidden=false}catch{msg('m-cuenta','No se pudo cambiar la contraseña.')}}
+});
+
+/* ---------- Novedades ---------- */
+let NOV=[],editando=null;
+async function cargarNov(){
+ NOV=await api(`/rest/v1/novedades?productor=eq.${encodeURIComponent(novProd.id)}&select=id,titulo,texto,fecha&order=fecha.desc`);
  $('lista').innerHTML=NOV.length?NOV.map(n=>`<article class="nov"><time>${fecha(n.fecha)}</time><b>${esc(n.titulo)}</b>${n.texto?`<p>${esc(n.texto)}</p>`:''}
-  <div class="acts"><button class="link" data-edit="${n.id}" type="button">Editar</button><button class="link del" data-del="${n.id}" type="button">Borrar</button></div></article>`).join('')
-  :'<p class="note">Todavía no publicaste novedades.</p>';
+  <div class="acts" style="margin-top:6px"><button class="link" data-edit="${n.id}" type="button">Editar</button><button class="link del" data-del="${n.id}" type="button">Borrar</button></div></article>`).join('')
+  :'<p class="note">Todavía no hay novedades publicadas.</p>';
 }
 function modoEditar(n){
- editando=n?n.id:null;
- $('titulo').value=n?n.titulo:'';$('texto').value=n?n.texto:'';
+ editando=n?n.id:null;$('titulo').value=n?n.titulo:'';$('texto').value=n?n.texto:'';
  $('b-pub').textContent=n?'Guardar cambios':'Publicar';$('cancelar').hidden=!n;contar();
  if(n)$('f-nov').scrollIntoView({behavior:'smooth',block:'center'});
 }
 const contar=()=>{$('c-tit').textContent=`${$('titulo').value.length}/120`};
 $('titulo').addEventListener('input',contar);
-
-$('f-login').addEventListener('submit',async e=>{
- e.preventDefault();msg('m-login','');
- try{guardar(await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('pass').value}));$('pass').value='';ver()}
- catch(err){msg('m-login',err.error_code==='invalid_credentials'||err.error==='invalid_grant'?'Mail o contraseña incorrectos.':'No se pudo entrar. Probá de nuevo.')}
-});
 $('f-nov').addEventListener('submit',async e=>{
- e.preventDefault();
- const titulo=$('titulo').value.trim(),texto=$('texto').value.trim();
- if(!titulo)return;
+ e.preventDefault();const titulo=$('titulo').value.trim(),texto=$('texto').value.trim();if(!titulo)return;
  $('b-pub').disabled=true;msg('m-nov','');
  try{
   if(editando)await api(`/rest/v1/novedades?id=eq.${editando}`,{method:'PATCH',body:JSON.stringify({titulo,texto})});
-  else await api('/rest/v1/novedades',{method:'POST',body:JSON.stringify({productor:prod.productor,titulo,texto})});
-  msg('m-nov',editando?'Cambios guardados.':'Publicada. Tus clientes ya la ven en la app.',true);
-  modoEditar(null);await cargar();
+  else await api('/rest/v1/novedades',{method:'POST',body:JSON.stringify({productor:novProd.id,titulo,texto})});
+  msg('m-nov',editando?'Cambios guardados.':'Publicada. Ya la ven en la app.',true);modoEditar(null);await cargarNov();
  }catch(err){if(!err.sin)msg('m-nov','No se pudo publicar. Probá de nuevo.')}
  $('b-pub').disabled=false;
 });
 $('cancelar').addEventListener('click',()=>modoEditar(null));
 $('lista').addEventListener('click',async e=>{
  const ed=e.target.closest('[data-edit]');if(ed){modoEditar(NOV.find(n=>n.id==ed.dataset.edit));msg('m-nov','');return}
- const d=e.target.closest('[data-del]');if(!d)return;
- const n=NOV.find(x=>x.id==d.dataset.del);
- if(!confirm(`¿Borrar "${n.titulo}"? Tus clientes dejan de verla.`))return;
- try{await api(`/rest/v1/novedades?id=eq.${n.id}`,{method:'DELETE'});if(editando===n.id)modoEditar(null);await cargar()}catch{}
+ const d=e.target.closest('[data-del]');if(!d)return;const n=NOV.find(x=>x.id==d.dataset.del);
+ if(!confirm(`¿Borrar "${n.titulo}"? Deja de verse en la app.`))return;
+ try{await api(`/rest/v1/novedades?id=eq.${n.id}`,{method:'DELETE'});if(editando===n.id)modoEditar(null);await cargarNov()}catch{}
 });
+
+/* ---------- Entrar / salir / contraseña ---------- */
+$('f-login').addEventListener('submit',async e=>{
+ e.preventDefault();msg('m-login','');
+ try{guardarSes(await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('pass').value}));$('pass').value='';inicio()}
+ catch(err){msg('m-login',err.error_code==='invalid_credentials'||err.error==='invalid_grant'?'Mail o contraseña incorrectos.':'No se pudo entrar. Probá de nuevo.')}
+});
+document.addEventListener('click',e=>{if(e.target.closest('[data-salir]')){guardarSes(null);modoEditar(null);inicio()}});
 $('f-pass').addEventListener('submit',async e=>{
  e.preventDefault();msg('m-pass','');
  try{await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:$('np').value})});$('np').value='';msg('m-pass','Contraseña cambiada.',true)}
  catch(err){if(!err.sin)msg('m-pass',err.error_code==='same_password'?'Es igual a la actual.':'No se pudo cambiar. Usá al menos 8 caracteres.')}
 });
-$('salir').addEventListener('click',()=>{guardar(null);modoEditar(null);ver()});
-ver();
+inicio();
 }
 </script>
 </body>
