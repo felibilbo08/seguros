@@ -496,7 +496,7 @@ function aplicarFicha(){
 let NOV=(()=>{try{return JSON.parse(localStorage.getItem(K('nov')))||[]}catch{return[]}})();
 async function cargarNovedades(){
  try{
-  const r=await fetch(`${BASE.url}/rest/v1/novedades?productor=eq.${PID}&select=id,titulo,texto,fecha&order=fecha.desc&limit=50`,{headers:{apikey:BASE.key},cache:'no-store'});
+  const r=await fetch(`${BASE.url}/rest/v1/novedades?productor=in.(${PID},_todos)&select=id,titulo,texto,fecha&order=fecha.desc&limit=50`,{headers:{apikey:BASE.key},cache:'no-store'});
   if(!r.ok)return;
   const n=(await r.json()).map(x=>({...x,fecha:x.fecha.slice(0,10)}));
   if(JSON.stringify(n)===JSON.stringify(NOV))return;
