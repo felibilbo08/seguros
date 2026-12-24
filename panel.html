@@ -525,6 +525,7 @@ $('olvide').addEventListener('click',async()=>{
  try{
   const r=await fetch(`${URL_}/auth/v1/recover?redirect_to=${encodeURIComponent(PANEL_URL)}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});
   if(r.status===429){msg('m-login','Se pidieron muchos mails seguidos. Probá en un rato.');return}
+  if(!r.ok){msg('m-login','No se pudo mandar el mail. Avisale al administrador.');return}
   msg('m-login','Si ese mail tiene cuenta, te llegó un mail para elegir una contraseña nueva. Revisá también spam.',true);
  }catch{msg('m-login','No se pudo mandar el mail. Probá de nuevo.')}
 });
