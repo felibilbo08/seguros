@@ -45,8 +45,10 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .acts{display:flex;gap:18px;flex-wrap:wrap}
 /* Lista de productores */
 .search{position:relative;margin:18px 0 14px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:18px;padding:4px;border:1px solid var(--line);border-radius:26px;background:var(--soft)}
-.tabs button{min-height:42px;border:0;border-radius:22px;background:transparent;color:var(--mute);font:600 15px var(--sans);cursor:pointer}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:18px;padding:4px;border:1px solid var(--line);border-radius:26px;background:var(--soft)}
+.tabs button{min-height:46px;padding:4px 8px;border:0;border-radius:22px;background:transparent;color:var(--mute);font:600 14px/1.2 var(--sans);cursor:pointer}
+.nov.nuevo{border-color:var(--acc)}
+.nov .tag{margin-left:8px;padding:2px 8px;border-radius:10px;background:var(--acc);color:var(--on-acc);font-size:10px;letter-spacing:.08em}
 .tabs button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
 .search input{padding-left:46px;border-radius:26px;background:var(--soft)}
 .search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mute)}
@@ -92,7 +94,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
  <!-- Administrador: lista de productores -->
  <section id="v-lista" hidden>
   <div class="top"><div><div class="kicker">Administración</div><h1>Panel</h1></div><button class="link" data-salir type="button">Salir</button></div>
-  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="todos">Novedad para todos</button></div>
+  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="todos">Novedad para todos</button><button type="button" data-tab="msj">Mensaje a productores</button></div>
   <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="buscar" type="search" placeholder="Buscar por nombre" autocomplete="off"></div>
   <div id="prods"></div>
   <button class="btn" id="nuevo" type="button" style="margin-top:8px">+ Nuevo productor</button>
@@ -100,10 +102,33 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 
  <section id="v-todos" hidden>
   <div class="top"><div><div class="kicker">Administración</div><h1>Panel</h1></div><button class="link" data-salir type="button">Salir</button></div>
-  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="todos">Novedad para todos</button></div>
+  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="todos">Novedad para todos</button><button type="button" data-tab="msj">Mensaje a productores</button></div>
   <p class="note" style="margin-top:16px">Lo que publiques acá aparece en la app de <b>todos</b> los productores, en la campanita de sus clientes.</p>
  </section>
 
+ <!-- Administrador: mensajes a los productores -->
+ <section id="v-msj" hidden>
+  <div class="top"><div><div class="kicker">Administración</div><h1>Panel</h1></div><button class="link" data-salir type="button">Salir</button></div>
+  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="todos">Novedad para todos</button><button type="button" data-tab="msj">Mensaje a productores</button></div>
+  <p class="note" style="margin-top:16px">Lo que escribas acá lo ven <b>los productores</b> arriba de todo cuando entran a su panel. Sus clientes no lo ven.</p>
+  <h2>Nuevo mensaje</h2>
+  <form id="f-msj" class="card">
+   <div class="f"><label for="ms-titulo">Título</label><input id="ms-titulo" maxlength="120" placeholder="Ej.: Sumamos una compañía nueva" required></div>
+   <div class="f"><label for="ms-texto">Texto</label><textarea id="ms-texto" maxlength="2000" placeholder="Lo que quieras contarles a los productores"></textarea></div>
+   <button class="btn" type="submit" id="b-msj">Enviar a los productores</button>
+   <button class="link" type="button" id="ms-cancelar" hidden>Cancelar edición</button>
+   <p class="msg" id="m-msj" hidden></p>
+  </form>
+  <h2>Enviados</h2>
+  <div id="ms-lista"></div>
+ </section>
+
+ <!-- Productor: mensajes de la administración (arriba de sus novedades) -->
+ <section id="v-avisos" hidden>
+  <div class="top"><div><div class="kicker" id="prod2"></div><h1>Tu panel</h1></div><button class="link" data-salir type="button">Salir</button></div>
+  <h2>Mensajes de la administración</h2>
+  <div id="avisos"></div>
+ </section>
  <!-- Administrador: ficha de un productor -->
  <section id="v-ficha" hidden>
   <div class="top"><button class="link" id="volver" type="button">← Productores</button><button class="link" data-salir type="button">Salir</button></div>
@@ -217,7 +242,7 @@ const cuentasFn=b=>api('/functions/v1/cuentas',{method:'POST',body:JSON.stringif
 
 /* ---------- Pantallas ---------- */
 let SUPER=false,PRODS=[],CIAS=[],CUENTAS=[],actual=null,novProd=null;
-const VISTAS=['v-login','v-lista','v-ficha','v-todos','v-nov','v-cuenta'];
+const VISTAS=['v-login','v-avisos','v-lista','v-ficha','v-todos','v-msj','v-nov','v-cuenta'];
 const mostrar=(...ids)=>{VISTAS.forEach(v=>$(v).hidden=!ids.includes(v));scrollTo(0,0)};
 
 async function inicio(){
@@ -228,8 +253,8 @@ async function inicio(){
   const p=await api('/rest/v1/productor_admins?select=productor,productores(nombre)');
   if(!p.length){guardarSes(null);mostrar('v-login');msg('m-login','Tu usuario no tiene permiso para publicar.');return}
   novProd={id:p[0].productor,nombre:p[0].productores?.nombre||p[0].productor};
-  $('nov-top').hidden=false;$('prod').textContent=novProd.nombre;
-  mostrar('v-nov','v-cuenta');await cargarNov();
+  $('nov-top').hidden=true;$('prod2').textContent=novProd.nombre;
+  mostrar('v-avisos','v-nov','v-cuenta');await Promise.all([cargarNov(),cargarAvisos()]);
  }catch(e){if(!e.sin){mostrar('v-login');msg('m-login','No se pudo conectar. Probá de nuevo.')}}
 }
 async function cargarTodo(){
@@ -253,6 +278,7 @@ $('volver').addEventListener('click',()=>{verLista()});
 const marcarTab=k=>document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===k));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
  if(b.dataset.tab==='prods')verLista();
+ else if(b.dataset.tab==='msj'){mostrar('v-msj');marcarTab('msj');editMsj(null);msg('m-msj','');cargarMsj()}
  else{novProd={id:'_todos',nombre:'Todos'};$('nov-top').hidden=true;modoEditar(null);msg('m-nov','');mostrar('v-todos','v-nov');marcarTab('todos');cargarNov()}});
 
 /* ---------- Ficha ---------- */
@@ -398,6 +424,43 @@ $('lista').addEventListener('click',async e=>{
  try{await api(`/rest/v1/novedades?id=eq.${n.id}`,{method:'DELETE'});if(editando===n.id)modoEditar(null);await cargarNov()}catch{}
 });
 
+/* ---------- Mensajes a productores ---------- */
+let MSJ=[],editMsjId=null;
+const msjHTML=(m,admin,nuevo)=>`<article class="nov${nuevo?' nuevo':''}"><time>${fecha(m.fecha)}</time>${nuevo?'<span class="tag">NUEVO</span>':''}<b>${esc(m.titulo)}</b>${m.texto?`<p>${esc(m.texto)}</p>`:''}`
+ +(admin?`<div class="acts" style="margin-top:6px"><button class="link" data-medit="${m.id}" type="button">Editar</button><button class="link del" data-mdel="${m.id}" type="button">Borrar</button></div>`:'')+'</article>';
+async function cargarMsj(){
+ MSJ=await api('/rest/v1/mensajes?select=*&order=fecha.desc');
+ $('ms-lista').innerHTML=MSJ.length?MSJ.map(m=>msjHTML(m,true)).join(''):'<p class="note">Todavía no mandaste mensajes.</p>';
+}
+// El productor ve los últimos 5; los que no vio todavía se marcan "Nuevo"
+async function cargarAvisos(){
+ const l=await api('/rest/v1/mensajes?select=*&order=fecha.desc&limit=5');
+ const visto=+(localStorage.getItem('msj-visto')||0);
+ $('avisos').innerHTML=l.length?l.map(m=>msjHTML(m,false,m.id>visto)).join(''):'<p class="note">No hay mensajes.</p>';
+ if(l.length)try{localStorage.setItem('msj-visto',Math.max(...l.map(m=>m.id)))}catch{}
+}
+function editMsj(m){
+ editMsjId=m?m.id:null;$('ms-titulo').value=m?m.titulo:'';$('ms-texto').value=m?m.texto:'';
+ $('b-msj').textContent=m?'Guardar cambios':'Enviar a los productores';$('ms-cancelar').hidden=!m;
+ if(m)$('f-msj').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('f-msj').addEventListener('submit',async e=>{
+ e.preventDefault();const titulo=$('ms-titulo').value.trim(),texto=$('ms-texto').value.trim();if(!titulo)return;
+ $('b-msj').disabled=true;msg('m-msj','');
+ try{
+  if(editMsjId)await api(`/rest/v1/mensajes?id=eq.${editMsjId}`,{method:'PATCH',body:JSON.stringify({titulo,texto})});
+  else await api('/rest/v1/mensajes',{method:'POST',body:JSON.stringify({titulo,texto})});
+  msg('m-msj',editMsjId?'Cambios guardados.':'Enviado. Los productores lo ven al entrar a su panel.',true);editMsj(null);await cargarMsj();
+ }catch(err){if(!err.sin)msg('m-msj','No se pudo enviar. Probá de nuevo.')}
+ $('b-msj').disabled=false;
+});
+$('ms-cancelar').addEventListener('click',()=>editMsj(null));
+$('ms-lista').addEventListener('click',async e=>{
+ const ed=e.target.closest('[data-medit]');if(ed){editMsj(MSJ.find(m=>m.id==ed.dataset.medit));msg('m-msj','');return}
+ const d=e.target.closest('[data-mdel]');if(!d)return;const m=MSJ.find(x=>x.id==d.dataset.mdel);
+ if(!confirm(`¿Borrar "${m.titulo}"? Los productores dejan de verlo.`))return;
+ try{await api(`/rest/v1/mensajes?id=eq.${m.id}`,{method:'DELETE'});if(editMsjId===m.id)editMsj(null);await cargarMsj()}catch{}
+});
 /* ---------- Entrar / salir / contraseña ---------- */
 $('f-login').addEventListener('submit',async e=>{
  e.preventDefault();msg('m-login','');
