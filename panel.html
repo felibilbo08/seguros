@@ -92,6 +92,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
   <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="buscar" type="search" placeholder="Buscar por nombre" autocomplete="off"></div>
   <div id="prods"></div>
   <button class="btn" id="nuevo" type="button" style="margin-top:8px">+ Nuevo productor</button>
+ <h2>Para todos</h2>
+ <button class="prod" id="todos" type="button"><div><b>Novedades para todos</b><span>Las ven los clientes de todos los productores</span></div><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+ </section>
+
+ <section id="v-todos" hidden>
+  <div class="top"><button class="link" data-volver type="button">← Productores</button><button class="link" data-salir type="button">Salir</button></div>
+  <h1>Para todos</h1>
+  <p class="note">Lo que publiques acá aparece en la app de todos los productores.</p>
  </section>
 
  <!-- Administrador: ficha de un productor -->
@@ -207,7 +215,7 @@ const cuentasFn=b=>api('/functions/v1/cuentas',{method:'POST',body:JSON.stringif
 
 /* ---------- Pantallas ---------- */
 let SUPER=false,PRODS=[],CIAS=[],CUENTAS=[],actual=null,novProd=null;
-const VISTAS=['v-login','v-lista','v-ficha','v-nov','v-cuenta'];
+const VISTAS=['v-login','v-lista','v-ficha','v-todos','v-nov','v-cuenta'];
 const mostrar=(...ids)=>{VISTAS.forEach(v=>$(v).hidden=!ids.includes(v));scrollTo(0,0)};
 
 async function inicio(){
@@ -223,7 +231,7 @@ async function inicio(){
  }catch(e){if(!e.sin){mostrar('v-login');msg('m-login','No se pudo conectar. Probá de nuevo.')}}
 }
 async function cargarTodo(){
- [PRODS,CIAS]=await Promise.all([api('/rest/v1/productores?select=*&order=nombre'),api('/rest/v1/companias?select=*&order=nombre')]);
+ [PRODS,CIAS]=await Promise.all([api('/rest/v1/productores?select=*&id=neq._todos&order=nombre'),api('/rest/v1/companias?select=*&order=nombre')]);
  try{CUENTAS=await cuentasFn({accion:'listar'})}catch{CUENTAS=[]}
 }
 function verLista(){
@@ -239,6 +247,8 @@ $('buscar').addEventListener('input',pintarLista);
 $('prods').addEventListener('click',e=>{const b=e.target.closest('[data-prod]');if(b)verFicha(PRODS.find(p=>p.id===b.dataset.prod))});
 $('nuevo').addEventListener('click',()=>verFicha(null));
 $('volver').addEventListener('click',()=>{verLista()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-volver]'))verLista()});
+$('todos').addEventListener('click',()=>{novProd={id:'_todos',nombre:'Todos'};$('nov-top').hidden=true;modoEditar(null);msg('m-nov','');mostrar('v-todos','v-nov');cargarNov()});
 
 /* ---------- Ficha ---------- */
 let logoNuevo=null,sinLogo=false;
