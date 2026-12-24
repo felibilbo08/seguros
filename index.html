@@ -27,6 +27,20 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 .theme{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--soft);color:var(--mute);cursor:pointer}
 .theme svg{width:20px;height:20px}
+/* Campanita de novedades (arriba a la izquierda del inicio), con circulito rojo si hay algo sin leer */
+.bell{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:14px;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--soft);color:var(--mute);text-decoration:none}
+.bell{padding:0!important}
+.bell svg{width:20px;height:20px}
+.bell.on{color:var(--ink)}
+.bell.on::after{content:"";position:absolute;top:-3px;right:-3px;width:14px;height:14px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--bg)}
+/* Pantalla Novedades */
+.nov{padding:18px 20px 20px;border:1px solid var(--line);border-radius:24px;background:var(--soft);margin-bottom:12px}
+.nov time{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--acc)}
+.nov.new time::after{content:"Nueva";padding:2px 8px;border-radius:10px;background:var(--red);color:#fff;font-size:10px;letter-spacing:.08em}
+.nov b{display:block;margin-top:8px;font:500 22px/1.2 var(--serif)}
+.nov p{margin:8px 0 0;color:var(--lab);font-size:15px;line-height:1.55;white-space:pre-line}
+.empty{text-align:center;color:var(--mute);padding:48px 12px}
+.empty svg{width:34px;height:34px;color:var(--dim);margin-bottom:10px}
 /* Pantalla de bienvenida: el escudo un momento al abrir la app */
 #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);transition:opacity .4s ease}
 #splash .logo{width:104px;height:104px;padding:14px}
@@ -200,6 +214,8 @@ main.in{animation:in .24s ease-out}
  nav .brand{display:flex;align-items:center;gap:12px;padding:0 6px 22px;margin-bottom:10px;border-bottom:1px solid var(--line2)}
  nav .brand .logo{width:52px;height:52px;padding:7px;box-shadow:none}
  nav .brand .theme{top:auto;bottom:24px;right:auto;left:20px}
+ nav .brand .bell{position:absolute;top:auto;bottom:24px;left:72px}
+ main[data-r=novedades]{max-width:760px}
  nav .brand b{display:block;font:500 19px/1.15 var(--serif);color:var(--ink)}
  nav .brand small{display:block;font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);margin-top:3px}
  nav a,nav .d-only{display:flex;justify-content:flex-start;gap:12px;min-height:0;padding:11px 14px;border-radius:22px;font:600 15px var(--sans);color:var(--ink);text-decoration:none}
@@ -300,6 +316,7 @@ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 
 moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
 share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H5v10h14V11h-2"/>',
 close:'<path d="M6 6l12 12M18 6L6 18"/>',
+bell:'<path d="M6 14.5V9.5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 19a2 2 0 0 0 4 0"/>',
 mobile:'<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>'
 };
 // Claro u oscuro: si la persona no eligió, sigue al celular. La elección queda guardada en el celular.
@@ -434,8 +451,20 @@ const SUBT=FICHA.subtitulo;
 // Logo: escudo con la letra de la ficha y franja de color, o la imagen propia del productor
 const SHIELD_B=`<path d="M50 6 L85 18 V45 C85 68 70 83 50 93 C30 83 15 68 15 45 V18 Z" fill="#fff" stroke="#1b1f24" stroke-width="4.5" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="IBM Plex Serif,Georgia,serif" font-weight="600" font-size="42" fill="#1b1f24">${FICHA.logo.letra||''}</text><path d="M35 69 H67 L64 75 H32 Z" fill="${FICHA.colores.marca}"/>`;
 const MARK=FICHA.logo.imagen?`<img class="lg" src="${FICHA.logo.imagen}" alt="">`:`<svg class="lg" viewBox="0 0 100 100" aria-hidden="true">${SHIELD_B}</svg>`;
+// Novedades que publica el productor. PRUEBA: por ahora son dos de ejemplo fijas;
+// después vienen de la base de datos (cada productor ve y escribe solo las suyas).
+let NOV=[
+ {id:2,fecha:'2026-12-24',titulo:'¡Felices fiestas!',texto:'Te deseamos una muy feliz Navidad y un gran comienzo de año.\nSeguimos atendiendo por WhatsApp como siempre.'},
+ {id:1,fecha:'2026-12-23',titulo:'Nuevo en la app: botón "App"',texto:'En Auxilio mecánico, al lado de cada compañía que tiene aplicación propia, ahora hay un botón para descargarla.'}
+];
+// Se guarda en el celular hasta qué novedad vio la persona; si hay una más nueva, la campanita muestra el circulito rojo
+const novVisto=()=>+(lsGet('nov-visto')||0);
+const novSinLeer=()=>NOV.some(n=>n.id>novVisto());
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fechaLarga=s=>{const [a,m,d]=s.split('-').map(Number);return `${d} de ${MESES[m-1]}`+(a!==new Date().getFullYear()?` de ${a}`:'')};
+const bellBtn=()=>`<a class="bell${novSinLeer()?' on':''}" href="#novedades" aria-label="Novedades${novSinLeer()?' (hay nuevas)':''}">${ic('bell')}</a>`;
 const TABS=[['auxilio','Auxilio','tow'],['siniestros','Siniestros','doc'],['cerca','Cercanos','near'],['contacto','Contacto','chat']];
-const TITLES={auxilio:'Auxilio mecánico',siniestros:'Siniestros',cerca:'Puntos cercanos',contacto:'Contacto',cotizar:'Cotizar un seguro'};
+const TITLES={auxilio:'Auxilio mecánico',siniestros:'Siniestros',cerca:'Puntos cercanos',contacto:'Contacto',cotizar:'Cotizar un seguro',novedades:'Novedades'};
 let tipo='choque';
 const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -468,6 +497,9 @@ inicio:()=>`
   <a class="tile" href="#cerca"><i>${ic('near')}</i><div><b>Puntos cercanos</b><span>Gomerías, estaciones y hospitales</span></div></a>
  </div>`,
 cotizar:()=>formHTML('cotizar'),
+novedades:()=>NOV.length
+ ?NOV.map(n=>`<article class="nov${n.id>novVisto()?' new':''}"><time datetime="${n.fecha}">${fechaLarga(n.fecha)}</time><b>${esc(n.titulo)}</b><p>${esc(n.texto)}</p></article>`).join('')
+ :`<div class="empty">${ic('bell')}<p>Todavía no hay novedades.</p></div>`,
 cerca:()=>`
  <div class="cats" id="cats">${catsHTML()}</div>
  <div class="mapbar"><span>Distancia</span>
@@ -747,17 +779,19 @@ function show(){
  const home=r==='inicio',tab=rb?'siniestros':r;
  hdr.className=home?'home':'';
  hdr.innerHTML=home
-  ?`${themeBtn()}<span class="logo seal">${MARK}</span><div><h1>${esc(PRODUCTOR)}</h1><small>${SUBT}</small></div>`
+  ?`${bellBtn()}${themeBtn()}<span class="logo seal">${MARK}</span><div><h1>${esc(PRODUCTOR)}</h1><small>${SUBT}</small></div>`
   :`<div class="hbar"><a class="back${rb?'':' top'}" href="${rb?'#siniestros':'#inicio'}">${ic('back')}${rb?'Siniestros':'Inicio'}</a>`
    +`<span class="logo mini" title="${esc(PRODUCTOR)}">${MARK}</span></div><h1>${rb?rb[1]:TITLES[r]}</h1>`;
  mapaStop();
  view.innerHTML=V[r]();
  view.dataset.r=r;
+ // Al abrir Novedades quedan todas como vistas (las nuevas se marcan "Nueva" solo esta vez)
+ if(r==='novedades'&&NOV.length)lsSet('nov-visto',Math.max(...NOV.map(n=>n.id)));
  // Entrada suave de cada pantalla
  view.classList.remove('in');void view.offsetWidth;view.classList.add('in');
  tabs.classList.toggle('onhome',home);
  // En la compu la barra va a la izquierda, con la marca arriba y también "Inicio"
- tabs.innerHTML=`<div class="brand"><span class="logo seal">${MARK}</span><div><b>${esc(PRODUCTOR)}</b><small>${SUBT}</small></div>${themeBtn()}</div>`
+ tabs.innerHTML=`<div class="brand"><span class="logo seal">${MARK}</span><div><b>${esc(PRODUCTOR)}</b><small>${SUBT}</small></div>${themeBtn()}${bellBtn()}</div>`
   +[['inicio','Inicio','home'],...TABS].map(([k,t,i])=>`<a href="#${k}"${k==='inicio'?' class="d-only"':''}${k===tab?' aria-current="page"':''}>${ic(i)}${t}</a>`).join('');
  applyTheme();
  drawInstall();
