@@ -73,6 +73,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .acc:last-child{border-bottom:0}
 .cred{margin-top:12px;padding:14px;border-radius:16px;background:var(--bg);font-size:14px}
 [hidden]{display:none!important}
+/* Botón esperando respuesta: ruedita girando */
+@keyframes gira{to{transform:rotate(360deg)}}
+.cargando{pointer-events:none;opacity:.75}
+.cargando::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}
 </style>
 </head>
 <body>
@@ -493,8 +497,10 @@ $('ms-lista').addEventListener('click',async e=>{
 /* ---------- Entrar / salir / contraseña ---------- */
 $('f-login').addEventListener('submit',async e=>{
  e.preventDefault();msg('m-login','');
- try{guardarSes(await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('pass').value}));$('pass').value='';inicio()}
- catch(err){msg('m-login',err.error_code==='invalid_credentials'||err.error==='invalid_grant'?'Mail o contraseña incorrectos.':'No se pudo entrar. Probá de nuevo.')}
+ const bt=e.target.querySelector('[type=submit]');bt.classList.add('cargando');
+ setTimeout(()=>bt.classList.remove('cargando'),15000);
+ try{guardarSes(await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('pass').value}));$('pass').value='';bt.classList.remove('cargando');inicio()}
+ catch(err){bt.classList.remove('cargando');msg('m-login',err.error_code==='invalid_credentials'||err.error==='invalid_grant'?'Mail o contraseña incorrectos.':'No se pudo entrar. Probá de nuevo.')}
 });
 document.addEventListener('click',e=>{if(e.target.closest('[data-salir]')){guardarSes(null);modoEditar(null);inicio()}});
 $('f-pass').addEventListener('submit',async e=>{
@@ -520,14 +526,17 @@ $('f-clave').addEventListener('submit',async e=>{
  catch(err){if(!err.sin)msg('m-clave',err.error_code==='same_password'?'Es igual a la anterior: elegí otra.':'No se pudo guardar. Usá al menos 8 caracteres.')}
 });
 $('olvide').addEventListener('click',async()=>{
- const email=$('email').value.trim();
+ const email=$('email').value.trim(),b=$('olvide');
  if(!email||!$('email').checkValidity()){msg('m-login','Escribí tu mail arriba y tocá de nuevo "¿Olvidaste tu contraseña?".');$('email').focus();return}
+ b.classList.add('cargando');b.textContent='Mandando el mail…';msg('m-login','');
+ const listo=()=>{b.classList.remove('cargando');b.textContent='¿Olvidaste tu contraseña?'};
  try{
   const r=await fetch(`${URL_}/auth/v1/recover?redirect_to=${encodeURIComponent(PANEL_URL)}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email})});
+  listo();
   if(r.status===429){msg('m-login','Se pidieron muchos mails seguidos. Probá en un rato.');return}
   if(!r.ok){msg('m-login','No se pudo mandar el mail. Avisale al administrador.');return}
-  msg('m-login','Si ese mail tiene cuenta, te llegó un mail para elegir una contraseña nueva. Revisá también spam.',true);
- }catch{msg('m-login','No se pudo mandar el mail. Probá de nuevo.')}
+  msg('m-login','✓ Listo. Si ese mail tiene cuenta, te llegó un mail para elegir una contraseña nueva. Revisá también spam.',true);
+ }catch{listo();msg('m-login','No se pudo mandar el mail. Probá de nuevo.')}
 });
 inicio();
 }
