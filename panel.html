@@ -71,6 +71,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 .share a{flex:1;color:var(--acc)}
 .acc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .acc:last-child{border-bottom:0}
+.acc .pend{display:block;margin-top:3px;font-size:12px;color:var(--muted)}
 .cred{margin-top:12px;padding:14px;border-radius:16px;background:var(--bg);font-size:14px}
 [hidden]{display:none!important}
 /* Botón esperando respuesta: ruedita girando */
@@ -388,7 +389,7 @@ $('copiar').addEventListener('click',async()=>{try{await navigator.clipboard.wri
 /* ---------- Cuentas ---------- */
 function pintarCuentas(){
  const l=CUENTAS.filter(c=>c.productor===actual.id);
- $('cuentas').innerHTML=l.length?l.map(c=>`<div class="acc"><span>${esc(c.email)}</span><span class="acts"><button class="link" type="button" data-clave="${c.user_id}">Nueva contraseña</button><button class="link del" type="button" data-quitar="${c.user_id}">Quitar</button></span></div>`).join('')
+ $('cuentas').innerHTML=l.length?l.map(c=>`<div class="acc"><span>${esc(c.email)}${c.pendiente?'<span class="pend">Invitación enviada · todavía no entró</span>':''}</span><span class="acts">${c.pendiente?`<button class="link" type="button" data-reenviar="${c.user_id}">Reenviar invitación</button>`:`<button class="link" type="button" data-clave="${c.user_id}">Nueva contraseña</button>`}<button class="link del" type="button" data-quitar="${c.user_id}">Quitar</button></span></div>`).join('')
   :'<p class="note" style="margin:0">Todavía no hay cuentas. Creá una para que el productor pueda publicar novedades.</p>';
 }
 const genPass=()=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';const r=crypto.getRandomValues(new Uint32Array(8));r.forEach(n=>s+=a[n%a.length]);return s.slice(0,4)+'-'+s.slice(4)};
@@ -400,7 +401,7 @@ $('f-cuenta').addEventListener('submit',async e=>{
  try{
   const r=await cuentasFn({accion:'invitar',email,productor:actual.id});
   CUENTAS=await cuentasFn({accion:'listar'});pintarCuentas();$('f-cuenta').reset();
-  msg('m-cuenta',r.existia?'Ese mail ya tenía cuenta: ahora también puede publicar para este productor (con su contraseña de siempre).':`Invitación enviada a ${email}. Cuando elija su contraseña ya puede entrar.`,true);
+  msg('m-cuenta',r.existia?'Ese mail ya tiene cuenta activa: puede entrar con su contraseña de siempre. No hace falta invitarlo.':r.reenviada?`Invitación enviada de nuevo a ${email}. Que revise también "Correo no deseado".`:`Invitación enviada a ${email}. Cuando elija su contraseña ya puede entrar.`,true);
  }catch(err){if(!err.sin)msg('m-cuenta',/rate|limit/i.test(err.error||'')?'Se mandaron muchos mails seguidos. Probá en un rato.':'No se pudo mandar la invitación. Revisá el mail.')}
  $('a-invitar').disabled=false;
 });
@@ -416,6 +417,11 @@ $('a-crear').addEventListener('click',async()=>{
 });
 $('a-cred').addEventListener('click',async e=>{if(e.target.id!=='cred-copy')return;try{await navigator.clipboard.writeText($('a-cred').innerText.replace('Copiar todo','').trim());e.target.textContent='Copiado'}catch{}});
 $('cuentas').addEventListener('click',async e=>{
+ const rv=e.target.closest('[data-reenviar]');
+ if(rv){const c=CUENTAS.find(x=>x.user_id===rv.dataset.reenviar);if(!c)return;rv.disabled=true;msg('m-cuenta','');
+  try{await cuentasFn({accion:'reenviar',user_id:c.user_id});msg('m-cuenta',`Invitación enviada de nuevo a ${c.email}. Que revise también "Correo no deseado".`,true)}
+  catch(err){if(!err.sin)msg('m-cuenta',/rate|limit/i.test(err.error||'')?'Se mandaron muchos mails seguidos. Probá en un rato.':err.error==='ya activa'?'Esa cuenta ya está activa.':'No se pudo mandar la invitación.')}
+  rv.disabled=false;return}
  const q=e.target.closest('[data-quitar]'),k=e.target.closest('[data-clave]');
  const c=CUENTAS.find(x=>x.user_id===(q||k)?.dataset[q?'quitar':'clave']);if(!c)return;
  if(q){if(!confirm(`¿Quitar a ${c.email}? Ya no va a poder publicar novedades.`))return;
@@ -423,6 +429,11 @@ $('cuentas').addEventListener('click',async e=>{
  if(k){const pw=genPass();if(!confirm(`¿Darle una contraseña nueva a ${c.email}? La anterior deja de funcionar.`))return;
   try{await cuentasFn({accion:'clave',user_id:c.user_id,password:pw});$('a-cred').innerHTML=credHTML(c.email,pw);$('a-cred').hidden=false}catch{msg('m-cuenta','No se pudo cambiar la contraseña.')}}
 });
+
+/* Mensajes de validación en castellano */
+document.addEventListener('invalid',e=>{const t=e.target;if(!t.validity)return;
+ t.setCustomValidity(t.validity.valueMissing?(t.type==='email'?'Escribí el mail.':'Completá este campo.'):t.validity.typeMismatch?'Revisá el mail: falta la @ o algo está mal escrito.':t.validity.tooShort?`Tiene que tener al menos ${t.minLength} caracteres.`:'')},true);
+document.addEventListener('input',e=>{if(e.target.setCustomValidity)e.target.setCustomValidity('')},true);
 
 /* ---------- Novedades ---------- */
 let NOV=[],editando=null;
