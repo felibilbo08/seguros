@@ -262,6 +262,7 @@ main.in{animation:in .24s ease-out}
 // Fuera de este archivo también son de cada productor: manifest.webmanifest (nombre de la app instalada)
 // y los íconos icon-192.png, icon-512.png y apple-touch-icon.png.
 const FICHA={
+ id:'bilbao',                          // identificador en la base de datos (novedades)
  nombre:'Bilbao & Asoc.',
  subtitulo:'Seguros Generales',
  appCorto:'Bilbao Seguros',            // nombre corto bajo el ícono del celular
@@ -451,12 +452,21 @@ const SUBT=FICHA.subtitulo;
 // Logo: escudo con la letra de la ficha y franja de color, o la imagen propia del productor
 const SHIELD_B=`<path d="M50 6 L85 18 V45 C85 68 70 83 50 93 C30 83 15 68 15 45 V18 Z" fill="#fff" stroke="#1b1f24" stroke-width="4.5" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="IBM Plex Serif,Georgia,serif" font-weight="600" font-size="42" fill="#1b1f24">${FICHA.logo.letra||''}</text><path d="M35 69 H67 L64 75 H32 Z" fill="${FICHA.colores.marca}"/>`;
 const MARK=FICHA.logo.imagen?`<img class="lg" src="${FICHA.logo.imagen}" alt="">`:`<svg class="lg" viewBox="0 0 100 100" aria-hidden="true">${SHIELD_B}</svg>`;
-// Novedades que publica el productor. PRUEBA: por ahora son dos de ejemplo fijas;
-// después vienen de la base de datos (cada productor ve y escribe solo las suyas).
-let NOV=[
- {id:2,fecha:'2026-12-24',titulo:'¡Felices fiestas!',texto:'Te deseamos una muy feliz Navidad y un gran comienzo de año.\nSeguimos atendiendo por WhatsApp como siempre.'},
- {id:1,fecha:'2026-12-23',titulo:'Nuevo en la app: botón "App"',texto:'En Auxilio mecánico, al lado de cada compañía que tiene aplicación propia, ahora hay un botón para descargarla.'}
-];
+// Novedades que publica el productor desde panel.html. Vienen de la base de datos (Supabase);
+// se guardan en el celular para mostrarlas al instante y sin conexión.
+const BASE={url:'https://pkzknqbwbltpbfknvupv.supabase.co',key:'sb_publishable_8QFz2-CZOOX5l7Ebzhvm7w_u28BuwLa'};
+let NOV=(()=>{try{return JSON.parse(localStorage.getItem('nov'))||[]}catch{return[]}})();
+async function cargarNovedades(){
+ try{
+  const r=await fetch(`${BASE.url}/rest/v1/novedades?productor=eq.${encodeURIComponent(FICHA.id)}&select=id,titulo,texto,fecha&order=fecha.desc&limit=50`,{headers:{apikey:BASE.key},cache:'no-store'});
+  if(!r.ok)return;
+  const n=(await r.json()).map(x=>({...x,fecha:x.fecha.slice(0,10)}));
+  if(JSON.stringify(n)===JSON.stringify(NOV))return;
+  NOV=n;try{localStorage.setItem('nov',JSON.stringify(n))}catch{}
+  if(view.dataset.r==='novedades')show();
+  else document.querySelectorAll('.bell').forEach(b=>b.outerHTML=bellBtn());
+ }catch{}
+}
 // Se guarda en el celular hasta qué novedad vio la persona; si hay una más nueva, la campanita muestra el circulito rojo
 const novVisto=()=>+(lsGet('nov-visto')||0);
 const novSinLeer=()=>NOV.some(n=>n.id>novVisto());
@@ -831,6 +841,8 @@ view.addEventListener('submit',e=>{
 });
 addEventListener('hashchange',show);
 show();
+cargarNovedades();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargarNovedades()});
 // Pantalla de bienvenida: el escudo y el nombre un momento al abrir la app
 {const s=document.createElement('div');s.id='splash';s.setAttribute('aria-hidden','true');
  s.innerHTML=`<span class="logo seal">${MARK}</span><b>${esc(PRODUCTOR)}</b><small>${SUBT}</small>`;
