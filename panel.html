@@ -45,6 +45,9 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .acts{display:flex;gap:18px;flex-wrap:wrap}
 /* Lista de productores */
 .search{position:relative;margin:18px 0 14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:18px;padding:4px;border:1px solid var(--line);border-radius:26px;background:var(--soft)}
+.tabs button{min-height:42px;border:0;border-radius:22px;background:transparent;color:var(--mute);font:600 15px var(--sans);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
 .search input{padding-left:46px;border-radius:26px;background:var(--soft)}
 .search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mute)}
 .prod{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:22px;background:var(--soft);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
@@ -88,18 +91,17 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 
  <!-- Administrador: lista de productores -->
  <section id="v-lista" hidden>
-  <div class="top"><div><div class="kicker">Administración</div><h1>Productores</h1></div><button class="link" data-salir type="button">Salir</button></div>
+  <div class="top"><div><div class="kicker">Administración</div><h1>Panel</h1></div><button class="link" data-salir type="button">Salir</button></div>
+  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="todos">Novedad para todos</button></div>
   <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="buscar" type="search" placeholder="Buscar por nombre" autocomplete="off"></div>
   <div id="prods"></div>
   <button class="btn" id="nuevo" type="button" style="margin-top:8px">+ Nuevo productor</button>
- <h2>Para todos</h2>
- <button class="prod" id="todos" type="button"><div><b>Novedades para todos</b><span>Las ven los clientes de todos los productores</span></div><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
  </section>
 
  <section id="v-todos" hidden>
-  <div class="top"><button class="link" data-volver type="button">← Productores</button><button class="link" data-salir type="button">Salir</button></div>
-  <h1>Para todos</h1>
-  <p class="note">Lo que publiques acá aparece en la app de todos los productores.</p>
+  <div class="top"><div><div class="kicker">Administración</div><h1>Panel</h1></div><button class="link" data-salir type="button">Salir</button></div>
+  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="todos">Novedad para todos</button></div>
+  <p class="note" style="margin-top:16px">Lo que publiques acá aparece en la app de <b>todos</b> los productores, en la campanita de sus clientes.</p>
  </section>
 
  <!-- Administrador: ficha de un productor -->
@@ -235,7 +237,7 @@ async function cargarTodo(){
  try{CUENTAS=await cuentasFn({accion:'listar'})}catch{CUENTAS=[]}
 }
 function verLista(){
- mostrar('v-lista','v-cuenta');pintarLista();
+ mostrar('v-lista','v-cuenta');marcarTab('prods');pintarLista();
 }
 function pintarLista(){
  const q=norm($('buscar').value.trim());
@@ -247,8 +249,11 @@ $('buscar').addEventListener('input',pintarLista);
 $('prods').addEventListener('click',e=>{const b=e.target.closest('[data-prod]');if(b)verFicha(PRODS.find(p=>p.id===b.dataset.prod))});
 $('nuevo').addEventListener('click',()=>verFicha(null));
 $('volver').addEventListener('click',()=>{verLista()});
-document.addEventListener('click',e=>{if(e.target.closest('[data-volver]'))verLista()});
-$('todos').addEventListener('click',()=>{novProd={id:'_todos',nombre:'Todos'};$('nov-top').hidden=true;modoEditar(null);msg('m-nov','');mostrar('v-todos','v-nov');cargarNov()});
+// Pestañas del administrador: Productores / Novedad para todos
+const marcarTab=k=>document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===k));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
+ if(b.dataset.tab==='prods')verLista();
+ else{novProd={id:'_todos',nombre:'Todos'};$('nov-top').hidden=true;modoEditar(null);msg('m-nov','');mostrar('v-todos','v-nov');marcarTab('todos');cargarNov()}});
 
 /* ---------- Ficha ---------- */
 let logoNuevo=null,sinLogo=false;
