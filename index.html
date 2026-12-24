@@ -47,6 +47,8 @@
 #splash b{margin-top:26px;font:500 32px/1.1 var(--serif);animation:in .5s .1s both ease-out}
 #splash small{margin-top:8px;font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--acc);animation:in .5s .2s both ease-out}
 #splash.out{opacity:0;pointer-events:none}
+#splash .sinapp{max-width:300px;margin:0 24px 18px;text-align:center;color:var(--mute);font-size:15px}
+.logo img.lg{width:100%;height:100%;object-fit:contain}
 /* Aviso "Instalá la app" (solo en el celular, cuando se abre desde el navegador) */
 .inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;max-width:456px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 8px 12px 12px;border:1px solid var(--line);border-radius:22px;background:var(--soft);box-shadow:0 10px 30px rgba(0,0,0,.25);animation:in .3s ease-out}
 .inst .logo{width:44px;height:44px;padding:6px}
@@ -257,11 +259,12 @@ main.in{animation:in .24s ease-out}
 </div>
 <script>
 {
-// ===== FICHA DEL PRODUCTOR =====
-// Para hacer la app de otro productor se cambia solo esta ficha.
-// Fuera de este archivo también son de cada productor: manifest.webmanifest (nombre de la app instalada)
-// y los íconos icon-192.png, icon-512.png y apple-touch-icon.png.
-const FICHA={
+// ===== PRODUCTOR =====
+// Cada productor tiene su link: .../seguros/?p=<id>. Sin "p" es Bilbao & Asoc.
+// Los datos de cada uno se cargan en panel.html y vienen de la base de datos; se guardan en el celular
+// para que la app abra al instante y sin conexión. Esta ficha de Bilbao queda como respaldo.
+const PID=((new URLSearchParams(location.search).get('p')||'bilbao').toLowerCase().replace(/[^a-z0-9-]/g,''))||'bilbao';
+const FICHA_BILBAO={
  id:'bilbao',                          // identificador en la base de datos (novedades)
  nombre:'Bilbao & Asoc.',
  subtitulo:'Seguros Generales',
@@ -287,12 +290,39 @@ const FICHA={
  ],
  consultas:['Necesito mi póliza','Consulta sobre un pago']  // consultas rápidas en Contacto
 };
-// ===== fin de la ficha =====
-(()=>{const r=document.documentElement.style,c=FICHA.colores,ld=([a,b])=>`light-dark(${a},${b})`;
+const COLORES=FICHA_BILBAO.colores;
+// Claves guardadas en el celular: Bilbao sin sufijo (como siempre), los demás con su id
+const K=s=>PID==='bilbao'?s:s+':'+PID;
+(()=>{const r=document.documentElement.style,c=COLORES,ld=([a,b])=>`light-dark(${a},${b})`;
  r.setProperty('--acc',ld(c.acento));r.setProperty('--ring',ld(c.aro));
- r.setProperty('--red',ld(c.rojo));r.setProperty('--red2',ld(c.rojo2));r.setProperty('--marca',c.marca);
- document.title=`${FICHA.nombre} ${FICHA.subtitulo}`;
- document.querySelector('meta[name=apple-mobile-web-app-title]').content=FICHA.appCorto;})();
+ r.setProperty('--red',ld(c.rojo));r.setProperty('--red2',ld(c.rojo2));r.setProperty('--marca',c.marca);})();
+// Ficha guardada en el celular (o la de Bilbao); si es un productor nuevo sin guardar, se espera a la base
+let FICHA=(()=>{try{const f=JSON.parse(localStorage.getItem('ficha:'+PID));if(f)return f}catch{}return PID==='bilbao'?FICHA_BILBAO:null})();
+const BASE={url:'https://pkzknqbwbltpbfknvupv.supabase.co',key:'sb_publishable_8QFz2-CZOOX5l7Ebzhvm7w_u28BuwLa'};
+// Convierte la fila de la base en la ficha que usa la app
+function fichaDesdeBase(p,cias){
+ return {id:p.id,nombre:p.nombre,subtitulo:p.subtitulo||'',appCorto:p.id==='bilbao'?FICHA_BILBAO.appCorto:p.nombre,
+  whatsapp:p.whatsapp,whatsappVisible:p.whatsapp_visible,icono:p.icono||null,
+  logo:p.logo?{imagen:p.logo}:{letra:p.letra||p.nombre.trim()[0].toUpperCase()},
+  companias:(p.companias||[]).map(n=>{const c=cias.find(x=>x.nombre===n);if(!c)return null;
+   const o={n,tel:c.tel};if(c.app_android||c.app_ios)o.app={android:c.app_android||null,ios:c.app_ios||null};return o}).filter(Boolean),
+  consultas:FICHA_BILBAO.consultas};
+}
+// Trae los datos del productor; si cambiaron, los guarda y redibuja la app
+async function cargarFicha(){
+ try{
+  const h={headers:{apikey:BASE.key},cache:'no-store'};
+  const [rp,rc]=await Promise.all([fetch(`${BASE.url}/rest/v1/productores?id=eq.${PID}&select=*`,h),fetch(`${BASE.url}/rest/v1/companias?select=*`,h)]);
+  if(!rp.ok||!rc.ok)throw 0;
+  const [p]=await rp.json();
+  if(!p){if(!FICHA)sinApp('Esta app no está disponible. Pedile el link de nuevo a tu productor.');return}
+  const f=fichaDesdeBase(p,await rc.json());
+  if(JSON.stringify(f)===JSON.stringify(FICHA))return;
+  const primera=!FICHA;FICHA=f;try{localStorage.setItem('ficha:'+PID,JSON.stringify(f))}catch{}
+  aplicarFicha();
+  if(primera)arrancar();else show();
+ }catch{if(!FICHA)sinApp('No se pudo abrir la app. Revisá tu conexión a internet.',true)}
+}
 const I={
 home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
 tow:'<path d="M3 16V9h9l3 4h4a2 2 0 0 1 2 2v1"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/>',
@@ -334,14 +364,14 @@ function applyTheme(){
 const themeBtn=()=>`<button class="theme" type="button" data-theme-toggle></button>`;
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
-const CIAS=FICHA.companias;
+let CIAS=[];
 // Compañías fijadas por el usuario (se guardan en su celular)
 const load=()=>{try{return JSON.parse(localStorage.getItem('pinned'))||[]}catch{return[]}};
 let pinned=load();
 const savePins=()=>{try{localStorage.setItem('pinned',JSON.stringify(pinned))}catch{}};
 let q='';
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const WA=FICHA.whatsapp;
+let WA='';
 
 // Documentación de choque
 const STEPS={
@@ -447,28 +477,36 @@ function formMsg(k){
 }
 const docs=l=>`<h2>Documentación</h2><ol>${l.map(b=>`<li><div><b>${b}</b></div></li>`).join('')}</ol>`;
 
-const PRODUCTOR=FICHA.nombre;
-const SUBT=FICHA.subtitulo;
+let PRODUCTOR='',SUBT='',MARK='';
 // Logo: escudo con la letra de la ficha y franja de color, o la imagen propia del productor
-const SHIELD_B=`<path d="M50 6 L85 18 V45 C85 68 70 83 50 93 C30 83 15 68 15 45 V18 Z" fill="#fff" stroke="#1b1f24" stroke-width="4.5" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="IBM Plex Serif,Georgia,serif" font-weight="600" font-size="42" fill="#1b1f24">${FICHA.logo.letra||''}</text><path d="M35 69 H67 L64 75 H32 Z" fill="${FICHA.colores.marca}"/>`;
-const MARK=FICHA.logo.imagen?`<img class="lg" src="${FICHA.logo.imagen}" alt="">`:`<svg class="lg" viewBox="0 0 100 100" aria-hidden="true">${SHIELD_B}</svg>`;
+const shieldB=l=>`<path d="M50 6 L85 18 V45 C85 68 70 83 50 93 C30 83 15 68 15 45 V18 Z" fill="#fff" stroke="#1b1f24" stroke-width="4.5" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="IBM Plex Serif,Georgia,serif" font-weight="600" font-size="42" fill="#1b1f24">${esc(l||'')}</text><path d="M35 69 H67 L64 75 H32 Z" fill="${COLORES.marca}"/>`;
+// Pasa la ficha a la app: nombre, WhatsApp, compañías, logo, título, y nombre/ícono para instalarla
+function aplicarFicha(){
+ PRODUCTOR=FICHA.nombre;SUBT=esc(FICHA.subtitulo);WA=FICHA.whatsapp;CIAS=FICHA.companias;
+ MARK=FICHA.logo.imagen?`<img class="lg" src="${esc(FICHA.logo.imagen)}" alt="">`:`<svg class="lg" viewBox="0 0 100 100" aria-hidden="true">${shieldB(FICHA.logo.letra)}</svg>`;
+ document.title=`${FICHA.nombre} ${FICHA.subtitulo}`.trim();
+ document.querySelector('meta[name=apple-mobile-web-app-title]').content=FICHA.appCorto;
+ if(PID!=='bilbao'){
+  document.querySelector('link[rel=manifest]').href=`${BASE.url}/functions/v1/manifest?p=${PID}`;
+  if(FICHA.icono)document.querySelector('link[rel=apple-touch-icon]').href=FICHA.icono.replace('icon-512','icon-192');
+ }
+}
 // Novedades que publica el productor desde panel.html. Vienen de la base de datos (Supabase);
 // se guardan en el celular para mostrarlas al instante y sin conexión.
-const BASE={url:'https://pkzknqbwbltpbfknvupv.supabase.co',key:'sb_publishable_8QFz2-CZOOX5l7Ebzhvm7w_u28BuwLa'};
-let NOV=(()=>{try{return JSON.parse(localStorage.getItem('nov'))||[]}catch{return[]}})();
+let NOV=(()=>{try{return JSON.parse(localStorage.getItem(K('nov')))||[]}catch{return[]}})();
 async function cargarNovedades(){
  try{
-  const r=await fetch(`${BASE.url}/rest/v1/novedades?productor=eq.${encodeURIComponent(FICHA.id)}&select=id,titulo,texto,fecha&order=fecha.desc&limit=50`,{headers:{apikey:BASE.key},cache:'no-store'});
+  const r=await fetch(`${BASE.url}/rest/v1/novedades?productor=eq.${PID}&select=id,titulo,texto,fecha&order=fecha.desc&limit=50`,{headers:{apikey:BASE.key},cache:'no-store'});
   if(!r.ok)return;
   const n=(await r.json()).map(x=>({...x,fecha:x.fecha.slice(0,10)}));
   if(JSON.stringify(n)===JSON.stringify(NOV))return;
-  NOV=n;try{localStorage.setItem('nov',JSON.stringify(n))}catch{}
+  NOV=n;try{localStorage.setItem(K('nov'),JSON.stringify(n))}catch{}
   if(view.dataset.r==='novedades')show();
   else document.querySelectorAll('.bell').forEach(b=>b.outerHTML=bellBtn());
  }catch{}
 }
 // Se guarda en el celular hasta qué novedad vio la persona; si hay una más nueva, la campanita muestra el circulito rojo
-const novVisto=()=>+(lsGet('nov-visto')||0);
+const novVisto=()=>+(lsGet(K('nov-visto'))||0);
 const novSinLeer=()=>NOV.some(n=>n.id>novVisto());
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const fechaLarga=s=>{const [a,m,d]=s.split('-').map(Number);return `${d} de ${MESES[m-1]}`+(a!==new Date().getFullYear()?` de ${a}`:'')};
@@ -796,7 +834,7 @@ function show(){
  view.innerHTML=V[r]();
  view.dataset.r=r;
  // Al abrir Novedades quedan todas como vistas (las nuevas se marcan "Nueva" solo esta vez)
- if(r==='novedades'&&NOV.length)lsSet('nov-visto',Math.max(...NOV.map(n=>n.id)));
+ if(r==='novedades'&&NOV.length)lsSet(K('nov-visto'),Math.max(...NOV.map(n=>n.id)));
  // Entrada suave de cada pantalla
  view.classList.remove('in');void view.offsetWidth;view.classList.add('in');
  tabs.classList.toggle('onhome',home);
@@ -839,15 +877,24 @@ view.addEventListener('submit',e=>{
  const a=document.createElement('a');a.href=wa(formMsg(k));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
  FS[k]={d:fresh(),sent:true,err:false};saveF(k);show();
 });
-addEventListener('hashchange',show);
-show();
+addEventListener('hashchange',()=>{if(FICHA)show()});
+// Pantalla de bienvenida: el escudo y el nombre un momento al abrir la app.
+// Si es la primera vez que se abre la app de un productor, espera acá a que lleguen sus datos.
+const splash=document.createElement('div');splash.id='splash';
+document.body.append(splash);
+function arrancar(){
+ show();
+ splash.innerHTML=`<span class="logo seal">${MARK}</span><b>${esc(PRODUCTOR)}</b><small>${SUBT}</small>`;
+ splash.setAttribute('aria-hidden','true');
+ setTimeout(()=>{splash.classList.add('out');setTimeout(()=>splash.remove(),450);},1100);
+}
+function sinApp(t,reintentar){
+ splash.innerHTML=`<p class="sinapp">${esc(t)}</p>`+(reintentar?'<button class="btn sm" type="button" onclick="location.reload()">Reintentar</button>':'');
+}
+if(FICHA){aplicarFicha();arrancar();}
+cargarFicha();
 cargarNovedades();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargarNovedades()});
-// Pantalla de bienvenida: el escudo y el nombre un momento al abrir la app
-{const s=document.createElement('div');s.id='splash';s.setAttribute('aria-hidden','true');
- s.innerHTML=`<span class="logo seal">${MARK}</span><b>${esc(PRODUCTOR)}</b><small>${SUBT}</small>`;
- document.body.append(s);
- setTimeout(()=>{s.classList.add('out');setTimeout(()=>s.remove(),450);},1100);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){cargarFicha();cargarNovedades()}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
