@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>/* Direcciones: el panel tiene la suya; y "/perez/" se corrige a "/perez" (así cargan bien el ícono y lo demás) */
+if(location.hostname.startsWith('panelseguros.'))location.replace('https://panelseguros.pages.dev/panel'+location.search+location.hash);
+else if(location.hostname.endsWith('.pages.dev')&&/^\/[^/]+\/$/.test(location.pathname))location.replace(location.pathname.slice(0,-1)+location.search+location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bilbao & Asoc. Seguros Generales</title>
 <meta name="claude:search" content="Boceto de una app móvil de seguros generales con tres secciones: teléfonos de auxilio mecánico de tres compañías, documentación de siniestros para robo y choque, y contacto directo por WhatsApp. Estilo sobrio y formal en gris pizarra, con barra de pestañas inferior como una app de aseguradora.">
@@ -272,7 +275,9 @@ main.in{animation:in .24s ease-out}
 // Cada productor tiene su link: .../seguros/?p=<id>. Sin "p" es Bilbao & Asoc.
 // Los datos de cada uno se cargan en panel.html y vienen de la base de datos; se guardan en el celular
 // para que la app abra al instante y sin conexión. Esta ficha de Bilbao queda como respaldo.
-const PID=((new URLSearchParams(location.search).get('p')||'bilbao').toLowerCase().replace(/[^a-z0-9-]/g,''))||'bilbao';
+// Productor: en segurosapp.pages.dev/perez sale de la dirección; en la dirección vieja, de ?p=perez
+const PATH_P=location.protocol!=='https:'||location.hostname.endsWith('github.io')?'':(location.pathname.split('/')[1]||'').replace(/\.html?$/,'');
+const PID=((new URLSearchParams(location.search).get('p')||(PATH_P==='index'?'':PATH_P)||'bilbao').toLowerCase().replace(/[^a-z0-9-]/g,''))||'bilbao';
 const FICHA_BILBAO={
  id:'bilbao',                          // identificador en la base de datos (novedades)
  nombre:'Bilbao & Asoc.',
@@ -496,7 +501,7 @@ function aplicarFicha(){
  document.title=`${FICHA.nombre} ${FICHA.subtitulo}`.trim();
  document.querySelector('meta[name=apple-mobile-web-app-title]').content=FICHA.appCorto;
  if(PID!=='bilbao'){
-  document.querySelector('link[rel=manifest]').href=`${BASE.url}/functions/v1/manifest?p=${PID}`;
+  document.querySelector('link[rel=manifest]').href=`${BASE.url}/functions/v1/manifest?p=${PID}&base=${encodeURIComponent(location.hostname.endsWith('github.io')?location.origin+'/seguros/':location.origin+'/')}`;
   if(FICHA.icono)document.querySelector('link[rel=apple-touch-icon]').href=FICHA.icono.replace('icon-512','icon-192');
  }
 }
