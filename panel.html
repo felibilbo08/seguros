@@ -470,8 +470,16 @@ $('f-nov').addEventListener('submit',async e=>{
  $('b-pub').disabled=true;msg('m-nov','');
  try{
   if(editando)await api(`/rest/v1/novedades?id=eq.${editando}`,{method:'PATCH',body:JSON.stringify({titulo,texto})});
-  else await api('/rest/v1/novedades',{method:'POST',body:JSON.stringify({productor:novProd.id,titulo,texto})});
-  msg('m-nov',editando?'Cambios guardados.':'Publicada. Ya la ven en la app.',true);modoEditar(null);await cargarNov();
+  let avisados=0;
+  if(editando)msg('m-nov','Cambios guardados.',true);
+  else{
+   const [nueva]=await api('/rest/v1/novedades',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({productor:novProd.id,titulo,texto})});
+   // Aviso al celular de los clientes que lo activaron
+   try{const r=await fetch(`${URL_}/functions/v1/avisar`,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify({id:nueva.id})});
+    if(r.ok)avisados=(await r.json()).enviados||0}catch{}
+   msg('m-nov','Publicada. Ya la ven en la app'+(avisados?` y le llegó el aviso a ${avisados} ${avisados===1?'celular':'celulares'}.`:'.'),true);
+  }
+  modoEditar(null);await cargarNov();
  }catch(err){if(!err.sin)msg('m-nov','No se pudo publicar. Probá de nuevo.')}
  $('b-pub').disabled=false;
 });
