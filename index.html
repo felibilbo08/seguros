@@ -285,6 +285,7 @@ const FICHA_BILBAO={
  appCorto:'Bilbao Seguros',            // nombre corto bajo el ícono del celular
  whatsapp:'5491149927925',             // con 549 y sin espacios
  whatsappVisible:'11 4992-7925',       // como se muestra en Contacto
+ fijos:['4738-6963','4768-3897'],       // teléfonos fijos (Contacto, botón Llamar)
  logo:{letra:'B'},                     // o {imagen:'logo.png'} si el productor tiene logo propio
  colores:{                             // [modo claro, modo oscuro]
   acento:['#23697a','#7fc0cf'],
@@ -316,7 +317,7 @@ const BASE={url:'https://pkzknqbwbltpbfknvupv.supabase.co',key:'sb_publishable_8
 // Convierte la fila de la base en la ficha que usa la app
 function fichaDesdeBase(p,cias){
  return {id:p.id,nombre:p.nombre,subtitulo:p.subtitulo||'',appCorto:p.id==='bilbao'?FICHA_BILBAO.appCorto:p.nombre,
-  whatsapp:p.whatsapp,whatsappVisible:p.whatsapp_visible,icono:p.icono||null,
+  whatsapp:p.whatsapp,whatsappVisible:p.whatsapp_visible,fijos:p.fijos||[],icono:p.icono||null,
   logo:p.logo?{imagen:p.logo}:{letra:p.letra||p.nombre.trim()[0].toUpperCase()},
   companias:(p.companias||[]).map(n=>{const c=cias.find(x=>x.nombre===n);if(!c)return null;
    const o={n,tel:c.tel};if(c.app_android||c.app_ios)o.app={android:c.app_android||null,ios:c.app_ios||null};return o}).filter(Boolean),
@@ -568,6 +569,8 @@ setTimeout(()=>{if(PUSH_OK&&lsGet(K('push'))==='1'&&Notification.permission==='g
 const TABS=[['auxilio','Auxilio','tow'],['siniestros','Siniestros','doc'],['cerca','Cercanos','near'],['contacto','Contacto','chat']];
 const TITLES={auxilio:'Auxilio mecánico',siniestros:'Siniestros',cerca:'Puntos cercanos',contacto:'Contacto',cotizar:'Cotizar un seguro',novedades:'Novedades'};
 let tipo='choque';
+// Fijo a número para llamar: 8 cifras = Buenos Aires (11); con 0 adelante = otra característica
+const telFijo=t=>{const d=String(t).replace(/\D/g,'');return d.startsWith('54')?'+'+d:d.startsWith('0')?'+54'+d.slice(1):d.length===8?'+5411'+d:d.length===10?'+54'+d:d};
 const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -626,6 +629,7 @@ contacto:()=>`
  <h2>Atención al asegurado</h2>
  <div class="co"><b>WhatsApp</b><div class="num">${esc(FICHA.whatsappVisible)}</div>
   <a class="btn" href="${wa('Hola, quería hacer una consulta.')}">${ic('chat')}Escribir por WhatsApp</a></div>
+ ${(FICHA.fijos||[]).length?`<h2>Teléfono</h2>`+FICHA.fijos.map(t=>`<a class="row" href="tel:${telFijo(t)}"><span><b>${esc(t)}</b></span><span class="go">${ic('phone')}</span></a>`).join(''):''}
  <h2>Consultas rápidas</h2>
  ${FICHA.consultas
    .map(t=>`<a class="row" href="${wa('Hola, '+t.toLowerCase()+'.')}"><span><b>${t}</b></span><span class="go">${ic('chev')}</span></a>`).join('')}`
