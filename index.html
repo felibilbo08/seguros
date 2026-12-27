@@ -932,10 +932,25 @@ view.addEventListener('submit',e=>{
  if(!k)return;
  e.preventDefault();
  if(fields(k).some(f=>f.req&&vacio(k,f))){FS[k].err=true;show();return;}
+ evento(k==='cotizar'?'cotizar':'siniestro');
  const a=document.createElement('a');a.href=wa(formMsg(k));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
  FS[k]={d:fresh(),sent:true,err:false};saveF(k);show();
 });
 addEventListener('hashchange',()=>{if(FICHA)show()});
+// ───── Estadísticas de uso: solo cantidades (qué botones se usan). "disp" es un número al azar del celular, no identifica a nadie ─────
+const DISP=lsGet('disp')||(()=>{const d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).slice(0,36);lsSet('disp',d);return d})();
+function evento(tipo){
+ if(location.protocol!=='https:')return;
+ fetch(`${BASE.url}/rest/v1/eventos`,{method:'POST',keepalive:true,headers:{apikey:BASE.key,'Content-Type':'application/json',Prefer:'return=minimal'},
+  body:JSON.stringify({productor:PID,tipo,disp:DISP,inst:enApp()})}).catch(()=>{});
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('a.call'))evento('auxilio');
+ else if(e.target.closest('a.app'))evento('app_cia');
+ else if(view.dataset.r==='contacto'&&e.target.closest('a[href^="https://wa.me"]'))evento('whatsapp');
+},true);
+// Una "apertura" por día y por celular
+setTimeout(()=>{const hoy=new Date().toISOString().slice(0,10);if(FICHA&&lsGet(K('ev-dia'))!==hoy){lsSet(K('ev-dia'),hoy);evento('abrir')}},1500);
 // Pantalla de bienvenida: el escudo y el nombre un momento al abrir la app.
 // Si es la primera vez que se abre la app de un productor, espera acá a que lleguen sus datos.
 const splash=document.createElement('div');splash.id='splash';
