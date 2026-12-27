@@ -51,11 +51,23 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .acts{display:flex;gap:18px;flex-wrap:wrap}
 /* Lista de productores */
 .search{position:relative;margin:18px 0 14px}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:18px;padding:4px;border:1px solid var(--line);border-radius:26px;background:var(--soft)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:18px;padding:4px;border:1px solid var(--line);border-radius:26px;background:var(--soft)}
 .tabs button{min-height:46px;padding:4px 8px;border:0;border-radius:22px;background:transparent;color:var(--mute);font:600 14px/1.2 var(--sans);cursor:pointer}
 .nov.nuevo{border-color:var(--acc)}
 .nov .tag{margin-left:8px;padding:2px 8px;border-radius:10px;background:var(--acc);color:var(--on-acc);font-size:10px;letter-spacing:.08em}
 .tabs button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border:1px solid var(--line);border-radius:22px;background:var(--soft);margin:6px 0 14px}
+.seg button{min-height:38px;border:0;border-radius:18px;background:transparent;color:var(--mute);font:600 13px var(--sans);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.num{padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--soft)}
+.num b{display:block;font:500 34px/1 var(--serif)}
+.num span{display:block;margin-top:6px;font-size:13px;color:var(--mute);line-height:1.3}
+.num.dest{grid-column:1/-1;display:flex;align-items:baseline;gap:12px}.num.dest b{font-size:44px}
+.sprod{padding:14px 0;border-bottom:1px solid var(--line)}.sprod:last-child{border-bottom:0}
+.sprod b{font:500 19px/1.25 var(--serif)}
+.sprod p{margin:6px 0 0;font-size:13px;color:var(--mute);line-height:1.6}
+.sprod p em{font-style:normal;color:var(--ink);font-weight:700}
 .papp{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
 .papp:last-child{border-bottom:0}
 .papp small{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
@@ -136,13 +148,23 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
   </form>
  </section>
 
+ <!-- Administrador: estadísticas de uso -->
+ <section id="v-stats" hidden>
+  <div class="top"><div><div class="kicker">Administración</div><h1>Panel</h1></div><button class="link" data-salir type="button">Salir</button></div>
+  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="stats">Estadísticas</button><button type="button" data-tab="todos">Novedad para todos</button><button type="button" data-tab="msj">Mensaje a productores</button></div>
+  <h2>Uso de las apps</h2>
+  <div class="seg" role="group" id="periodo"><button type="button" data-dias="7">7 días</button><button type="button" data-dias="30">30 días</button><button type="button" data-dias="">Desde el inicio</button></div>
+  <div id="stats"><p class="note">Cargando…</p></div>
+  <p class="note">Se cuenta desde el 27/12/2026. "Personas" son celulares distintos; no se guarda quién es cada uno. "Avisos activados" es el total de hoy.</p>
+ </section>
+
  <!-- Mientras se cargan los datos -->
  <section id="v-carga" hidden><i></i>Cargando tu panel…</section>
 
  <!-- Administrador: lista de productores -->
  <section id="v-lista" hidden>
   <div class="top"><div><div class="kicker">Administración</div><h1>Panel</h1></div><button class="link" data-salir type="button">Salir</button></div>
-  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="todos">Novedad para todos</button><button type="button" data-tab="msj">Mensaje a productores</button></div>
+  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="stats">Estadísticas</button><button type="button" data-tab="todos">Novedad para todos</button><button type="button" data-tab="msj">Mensaje a productores</button></div>
   <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="buscar" type="search" placeholder="Buscar por nombre" autocomplete="off"></div>
   <div id="prods"></div>
   <button class="btn" id="nuevo" type="button" style="margin-top:8px">+ Nuevo productor</button>
@@ -150,14 +172,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 
  <section id="v-todos" hidden>
   <div class="top"><div><div class="kicker">Administración</div><h1>Panel</h1></div><button class="link" data-salir type="button">Salir</button></div>
-  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="todos">Novedad para todos</button><button type="button" data-tab="msj">Mensaje a productores</button></div>
+  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="stats">Estadísticas</button><button type="button" data-tab="todos">Novedad para todos</button><button type="button" data-tab="msj">Mensaje a productores</button></div>
   <p class="note" style="margin-top:16px">Lo que publiques acá aparece en la app de <b>todos</b> los productores, en la campanita de sus clientes.</p>
  </section>
 
  <!-- Administrador: mensajes a los productores -->
  <section id="v-msj" hidden>
   <div class="top"><div><div class="kicker">Administración</div><h1>Panel</h1></div><button class="link" data-salir type="button">Salir</button></div>
-  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="todos">Novedad para todos</button><button type="button" data-tab="msj">Mensaje a productores</button></div>
+  <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="stats">Estadísticas</button><button type="button" data-tab="todos">Novedad para todos</button><button type="button" data-tab="msj">Mensaje a productores</button></div>
   <p class="note" style="margin-top:16px">Lo que escribas acá lo ven <b>los productores</b> arriba de todo cuando entran a su panel. Sus clientes no lo ven.</p>
   <h2>Nuevo mensaje</h2>
   <form id="f-msj" class="card">
@@ -302,7 +324,7 @@ const cuentasFn=b=>api('/functions/v1/cuentas',{method:'POST',body:JSON.stringif
 
 /* ---------- Pantallas ---------- */
 let SUPER=false,PRODS=[],CIAS=[],CUENTAS=[],actual=null,novProd=null;
-const VISTAS=['v-carga','v-login','v-clave','v-avisos','v-lista','v-ficha','v-todos','v-msj','v-nov','v-apps','v-cuenta'];
+const VISTAS=['v-carga','v-stats','v-login','v-clave','v-avisos','v-lista','v-ficha','v-todos','v-msj','v-nov','v-apps','v-cuenta'];
 const mostrar=(...ids)=>{VISTAS.forEach(v=>$(v).hidden=!ids.includes(v));scrollTo(0,0);drawInstall()};
 
 async function inicio(){
@@ -353,9 +375,33 @@ async function cargarApps(){
    ||'<p class="note" style="margin:0">Todavía no hay apps cargadas.</p>';
  }catch(e){if(!e.sin)$('papps').innerHTML='<p class="note" style="margin:0">No se pudieron cargar las apps.</p>'}
 }
+// Estadísticas (solo administrador)
+let DIAS='30';
+async function cargarStats(){
+ document.querySelectorAll('#periodo [data-dias]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dias===DIAS));
+ $('stats').innerHTML='<p class="note">Cargando…</p>';
+ try{
+  const l=await api('/rest/v1/rpc/estadisticas',{method:'POST',body:JSON.stringify({dias:DIAS?+DIAS:null})});
+  const T=k=>l.reduce((a,x)=>a+(+x[k]||0),0),n=v=>(+v||0).toLocaleString('es-AR');
+  const box=(v,t,c='')=>`<div class="num ${c}"><b>${n(v)}</b><span>${t}</span></div>`;
+  $('stats').innerHTML=`<div class="nums">
+   ${box(T('personas'),'personas abrieron la app','dest')}
+   ${box(T('instaladas'),'la tienen instalada')}${box(T('avisos'),'tienen los avisos activados')}
+   ${box(T('auxilio'),'llamadas a auxilio')}${box(T('siniestro'),'siniestros enviados')}
+   ${box(T('cotizar'),'cotizaciones pedidas')}${box(T('whatsapp'),'consultas por WhatsApp')}
+   ${box(T('app_cia'),'veces abrieron la app de una compañía')}${box(T('aperturas'),'aperturas en total (una por día y celular)')}
+  </div>
+  <h2>Por productor</h2><div class="card">${l.map(x=>`<div class="sprod"><b>${esc(x.nombre)}</b><p>
+   <em>${n(x.personas)}</em> personas · <em>${n(x.instaladas)}</em> con la app instalada · <em>${n(x.avisos)}</em> con avisos<br>
+   <em>${n(x.auxilio)}</em> auxilio · <em>${n(x.siniestro)}</em> siniestros · <em>${n(x.cotizar)}</em> cotizaciones · <em>${n(x.whatsapp)}</em> WhatsApp</p></div>`).join('')
+   ||'<p class="note" style="margin:0">Todavía no hay productores.</p>'}</div>`;
+ }catch(e){if(!e.sin)$('stats').innerHTML='<p class="note">No se pudieron cargar las estadísticas.</p>'}
+}
+$('periodo').addEventListener('click',e=>{const b=e.target.closest('[data-dias]');if(!b)return;DIAS=b.dataset.dias;cargarStats()});
 const marcarTab=k=>document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===k));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
  if(b.dataset.tab==='prods')verLista();
+ else if(b.dataset.tab==='stats'){mostrar('v-stats');marcarTab('stats');cargarStats()}
  else if(b.dataset.tab==='msj'){mostrar('v-msj');marcarTab('msj');editMsj(null);msg('m-msj','');cargarMsj()}
  else{novProd={id:'_todos',nombre:'Todos'};$('nov-top').hidden=true;modoEditar(null);msg('m-nov','');mostrar('v-todos','v-nov');marcarTab('todos');cargarNov()}});
 
