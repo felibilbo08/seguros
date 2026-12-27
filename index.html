@@ -40,6 +40,15 @@
 .nov b{display:block;margin-top:8px;font:500 22px/1.2 var(--serif)}
 .nov p{margin:8px 0 0;color:var(--lab);font-size:15px;line-height:1.55;white-space:pre-line}
 .empty{text-align:center;color:var(--mute);padding:48px 12px}
+.avisos{display:flex;align-items:center;gap:14px;padding:16px 16px 16px 18px;border:1px solid var(--line);border-radius:24px;background:var(--soft);margin-bottom:18px}
+.avisos>svg{width:26px;height:26px;color:var(--acc);flex:none}
+.avisos div{flex:1}
+.avisos b{display:block;font:500 18px/1.25 var(--serif)}
+.avisos span{display:block;color:var(--mute);font-size:13px;line-height:1.4;margin-top:3px}
+.avisos.on{padding:12px 16px 12px 18px;border-style:dashed}
+.avisos.on b{font:600 14px var(--sans);color:var(--lab)}
+.avisos .lnk{border:0;background:none;padding:6px 4px;color:var(--mute);font:600 13px var(--sans);text-decoration:underline;cursor:pointer;flex:none}
+.avisos .err{color:var(--red)}
 .empty svg{width:34px;height:34px;color:var(--dim);margin-bottom:10px}
 /* Pantalla de bienvenida: el escudo un momento al abrir la app */
 #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);transition:opacity .4s ease}
@@ -511,6 +520,46 @@ const novSinLeer=()=>NOV.some(n=>n.id>novVisto());
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const fechaLarga=s=>{const [a,m,d]=s.split('-').map(Number);return `${d} de ${MESES[m-1]}`+(a!==new Date().getFullYear()?` de ${a}`:'')};
 const bellBtn=()=>`<a class="bell${novSinLeer()?' on':''}" href="#novedades" aria-label="Novedades${novSinLeer()?' (hay nuevas)':''}">${ic('bell')}</a>`;
+// ───── Avisos al celular: el cliente los activa en Novedades y le llega un aviso cuando el productor publica algo ─────
+const VAPID='BGbS-PdYNWqlT7nDJQuOoYqtUuo2_dk1Ta2XlrhVMSuHpn1WJBH8cVOcxJvKf2GS2WQHZdPFobM2ShANWwF7f_4';
+const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:';
+const enApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let pushErr='';
+function avisosHTML(){
+ if(!PUSH_OK)return IOS&&!enApp()
+  ?`<div class="avisos" id="avisos">${ic('bell')}<div><b>¿Querés que te avisemos?</b><span>En iPhone, primero instalá la app: tocá Compartir y después "Agregar a inicio". Después activás los avisos desde acá.</span></div></div>`:'';
+ if(Notification.permission==='denied')
+  return `<div class="avisos on" id="avisos">${ic('bell')}<div><b>Los avisos están bloqueados</b><span>Para recibirlos, permitilos en la configuración del navegador.</span></div></div>`;
+ if(Notification.permission==='granted'&&lsGet(K('push'))==='1')
+  return `<div class="avisos on" id="avisos">${ic('bell')}<div><b>Te avisamos cuando haya novedades</b></div><button class="lnk" type="button" data-push="off">Desactivar</button></div>`;
+ return `<div class="avisos" id="avisos">${ic('bell')}<div><b>Avisame cuando haya novedades</b><span class="${pushErr?'err':''}">${pushErr||`Te llega un aviso al celular cuando ${esc(PRODUCTOR)} publique algo.`}</span></div><button class="btn sm" type="button" data-push="on">Activar</button></div>`;
+}
+const pintarAvisos=()=>{const a=document.getElementById('avisos');if(a)a.outerHTML=avisosHTML()};
+const b64u=s=>{const b=atob((s+'==='.slice((s.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const suscribirFn=body=>fetch(`${BASE.url}/functions/v1/suscribir`,{method:'POST',headers:{apikey:BASE.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+async function activarAvisos(btn){
+ pushErr='';btn.disabled=true;btn.textContent='Activando…';
+ try{
+  if(await Notification.requestPermission()!=='granted'){pintarAvisos();return}
+  const reg=await navigator.serviceWorker.ready;
+  const sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+  const r=await suscribirFn({accion:'alta',productor:PID,sub:sub.toJSON()});
+  if(!r.ok)throw 0;
+  lsSet(K('push'),'1');
+ }catch{pushErr='No se pudieron activar. Revisá tu conexión y probá de nuevo.'}
+ pintarAvisos();
+}
+async function desactivarAvisos(){
+ lsSet(K('push'),'');
+ try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  if(sub){suscribirFn({accion:'baja',endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}catch{}
+ pintarAvisos();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-push]');if(!b)return;b.dataset.push==='on'?activarAvisos(b):desactivarAvisos()});
+// Si ya los tenía activados, se vuelve a registrar el celular (por si cambió la dirección de avisos)
+setTimeout(()=>{if(PUSH_OK&&lsGet(K('push'))==='1'&&Notification.permission==='granted')navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>{
+ if(sub)suscribirFn({accion:'alta',productor:PID,sub:sub.toJSON()}).catch(()=>{});else lsSet(K('push'),'');
+}).catch(()=>{})},0);
 const TABS=[['auxilio','Auxilio','tow'],['siniestros','Siniestros','doc'],['cerca','Cercanos','near'],['contacto','Contacto','chat']];
 const TITLES={auxilio:'Auxilio mecánico',siniestros:'Siniestros',cerca:'Puntos cercanos',contacto:'Contacto',cotizar:'Cotizar un seguro',novedades:'Novedades'};
 let tipo='choque';
@@ -545,9 +594,9 @@ inicio:()=>`
   <a class="tile" href="#cerca"><i>${ic('near')}</i><div><b>Puntos cercanos</b><span>Gomerías, estaciones y hospitales</span></div></a>
  </div>`,
 cotizar:()=>formHTML('cotizar'),
-novedades:()=>NOV.length
+novedades:()=>avisosHTML()+(NOV.length
  ?NOV.map(n=>`<article class="nov${n.id>novVisto()?' new':''}"><time datetime="${n.fecha}">${fechaLarga(n.fecha)}</time><b>${esc(n.titulo)}</b><p>${esc(n.texto)}</p></article>`).join('')
- :`<div class="empty">${ic('bell')}<p>Todavía no hay novedades.</p></div>`,
+ :`<div class="empty">${ic('bell')}<p>Todavía no hay novedades.</p></div>`),
 cerca:()=>`
  <div class="cats" id="cats">${catsHTML()}</div>
  <div class="mapbar"><span>Distancia</span>
