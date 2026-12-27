@@ -1,0 +1,6 @@
+{
+  // Configuración para publicar el panel en Cloudflare (dirección propia, separada de la app de clientes)
+  "name": "panelseguros",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
