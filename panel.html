@@ -56,6 +56,14 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .nov.nuevo{border-color:var(--acc)}
 .nov .tag{margin-left:8px;padding:2px 8px;border-radius:10px;background:var(--acc);color:var(--on-acc);font-size:10px;letter-spacing:.08em}
 .tabs button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.papp{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.papp:last-child{border-bottom:0}
+.papp small{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.papp b{display:block;font:500 19px/1.25 var(--serif);margin-top:3px}
+.papp .st{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.papp .st a{padding:8px 14px;border:1px solid var(--line);border-radius:99px;color:var(--ink);font:600 13px var(--sans);text-decoration:none;white-space:nowrap}
+.papp .st a:hover{border-color:var(--acc)}
+.papp .st span{font-size:12px;color:var(--mute)}
 .search input{padding-left:46px;border-radius:26px;background:var(--soft)}
 .search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--mute)}
 .prod{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:22px;background:var(--soft);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
@@ -155,6 +163,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
   </form>
   <h2>Enviados</h2>
   <div id="ms-lista"></div>
+ </section>
+
+ <!-- Apps para productores de cada compañía (las ven el administrador y los productores) -->
+ <section id="v-apps" hidden>
+  <h2>Apps para productores</h2>
+  <div class="card" id="papps"><p class="note" style="margin:0">Cargando…</p></div>
+  <p class="note">Son las apps oficiales que cada compañía tiene para sus productores. San Cristóbal, Digna y Prudencia no tienen.</p>
  </section>
 
  <!-- Productor: mensajes de la administración (arriba de sus novedades) -->
@@ -281,7 +296,7 @@ const cuentasFn=b=>api('/functions/v1/cuentas',{method:'POST',body:JSON.stringif
 
 /* ---------- Pantallas ---------- */
 let SUPER=false,PRODS=[],CIAS=[],CUENTAS=[],actual=null,novProd=null;
-const VISTAS=['v-login','v-clave','v-avisos','v-lista','v-ficha','v-todos','v-msj','v-nov','v-cuenta'];
+const VISTAS=['v-login','v-clave','v-avisos','v-lista','v-ficha','v-todos','v-msj','v-nov','v-apps','v-cuenta'];
 const mostrar=(...ids)=>{VISTAS.forEach(v=>$(v).hidden=!ids.includes(v));scrollTo(0,0);drawInstall()};
 
 async function inicio(){
@@ -294,7 +309,7 @@ async function inicio(){
   if(!p.length){guardarSes(null);mostrar('v-login');msg('m-login','Tu usuario no tiene permiso para publicar.');return}
   novProd={id:p[0].productor,nombre:p[0].productores?.nombre||p[0].productor};
   $('nov-top').hidden=true;$('prod2').textContent=novProd.nombre;
-  mostrar('v-avisos','v-nov','v-cuenta');await Promise.all([cargarNov(),cargarAvisos()]);
+  mostrar('v-avisos','v-nov','v-apps','v-cuenta');await Promise.all([cargarNov(),cargarAvisos(),cargarApps()]);
  }catch(e){if(!e.sin){mostrar('v-login');msg('m-login','No se pudo conectar. Probá de nuevo.')}}
 }
 async function cargarTodo(){
@@ -302,7 +317,7 @@ async function cargarTodo(){
  try{CUENTAS=await cuentasFn({accion:'listar'})}catch{CUENTAS=[]}
 }
 function verLista(){
- mostrar('v-lista','v-cuenta');marcarTab('prods');pintarLista();
+ mostrar('v-lista','v-apps','v-cuenta');marcarTab('prods');pintarLista();cargarApps();
 }
 function pintarLista(){
  const q=norm($('buscar').value.trim());
@@ -315,6 +330,20 @@ $('prods').addEventListener('click',e=>{const b=e.target.closest('[data-prod]');
 $('nuevo').addEventListener('click',()=>verFicha(null));
 $('volver').addEventListener('click',()=>{verLista()});
 // Pestañas del administrador: Productores / Novedad para todos
+// Apps para productores: en el celular muestra la tienda que corresponde; en la compu, las dos
+async function cargarApps(){
+ try{
+  const l=await api('/rest/v1/companias?select=nombre,pas_nombre,pas_android,pas_ios&pas_nombre=not.is.null&order=nombre');
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),andr=/Android/.test(ua);
+  const gp=id=>`<a href="https://play.google.com/store/apps/details?id=${encodeURIComponent(id)}" target="_blank" rel="noopener">Android</a>`;
+  const as=id=>`<a href="https://apps.apple.com/ar/app/id${encodeURIComponent(id)}" target="_blank" rel="noopener">iPhone</a>`;
+  $('papps').innerHTML=l.map(c=>{
+   let st=andr?(c.pas_android?gp(c.pas_android):'<span>No está para Android</span>'):ios?(c.pas_ios?as(c.pas_ios):'<span>No está para iPhone</span>')
+    :(c.pas_android?gp(c.pas_android):'')+(c.pas_ios?as(c.pas_ios):'');
+   return `<div class="papp"><div><small>${esc(c.nombre)}</small><b>${esc(c.pas_nombre)}</b></div><div class="st">${st}</div></div>`}).join('')
+   ||'<p class="note" style="margin:0">Todavía no hay apps cargadas.</p>';
+ }catch(e){if(!e.sin)$('papps').innerHTML='<p class="note" style="margin:0">No se pudieron cargar las apps.</p>'}
+}
 const marcarTab=k=>document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===k));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
  if(b.dataset.tab==='prods')verLista();
