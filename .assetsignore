@@ -1,0 +1,6 @@
+.git
+.github
+supabase
+wrangler.jsonc
+.assetsignore
+node_modules
