@@ -91,6 +91,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 /* Botón esperando respuesta: ruedita girando */
 @keyframes gira{to{transform:rotate(360deg)}}
 .cargando{pointer-events:none;opacity:.75}
+#v-carga{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:60vh;color:var(--mute);font-weight:600}
+#v-carga[hidden]{display:none}
+#v-carga i{width:34px;height:34px;border:3px solid var(--acc);border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}
 .cargando::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}
 .inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;max-width:456px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 8px 12px 12px;border:1px solid var(--line);border-radius:22px;background:var(--soft);box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .inst img{width:44px;height:44px;border-radius:12px;flex:none}
@@ -132,6 +135,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
    <p class="msg" id="m-clave" hidden></p>
   </form>
  </section>
+
+ <!-- Mientras se cargan los datos -->
+ <section id="v-carga" hidden><i></i>Cargando tu panel…</section>
 
  <!-- Administrador: lista de productores -->
  <section id="v-lista" hidden>
@@ -296,16 +302,18 @@ const cuentasFn=b=>api('/functions/v1/cuentas',{method:'POST',body:JSON.stringif
 
 /* ---------- Pantallas ---------- */
 let SUPER=false,PRODS=[],CIAS=[],CUENTAS=[],actual=null,novProd=null;
-const VISTAS=['v-login','v-clave','v-avisos','v-lista','v-ficha','v-todos','v-msj','v-nov','v-apps','v-cuenta'];
+const VISTAS=['v-carga','v-login','v-clave','v-avisos','v-lista','v-ficha','v-todos','v-msj','v-nov','v-apps','v-cuenta'];
 const mostrar=(...ids)=>{VISTAS.forEach(v=>$(v).hidden=!ids.includes(v));scrollTo(0,0);drawInstall()};
 
 async function inicio(){
  if(!ses){mostrar('v-login');return}
  if(pedirClave){$('clave-tit').textContent=pedirClave==='recovery'?'Elegí una contraseña nueva':'Elegí tu contraseña';mostrar('v-clave');return}
+ if(!$('v-login').hidden||document.querySelector('section:not([hidden])')===null)mostrar('v-carga');
  try{
-  SUPER=!!(await api('/rest/v1/super_admins?select=user_id')).length;
+  // las dos consultas a la vez (antes iban una después de la otra)
+  const [sa,p]=await Promise.all([api('/rest/v1/super_admins?select=user_id'),api('/rest/v1/productor_admins?select=productor,productores(nombre)')]);
+  SUPER=!!sa.length;
   if(SUPER){await cargarTodo();verLista();return}
-  const p=await api('/rest/v1/productor_admins?select=productor,productores(nombre)');
   if(!p.length){guardarSes(null);mostrar('v-login');msg('m-login','Tu usuario no tiene permiso para publicar.');return}
   novProd={id:p[0].productor,nombre:p[0].productores?.nombre||p[0].productor};
   $('nov-top').hidden=true;$('prod2').textContent=novProd.nombre;
@@ -314,7 +322,8 @@ async function inicio(){
 }
 async function cargarTodo(){
  [PRODS,CIAS]=await Promise.all([api('/rest/v1/productores?select=*&id=neq._todos&order=nombre'),api('/rest/v1/companias?select=*&order=nombre')]);
- try{CUENTAS=await cuentasFn({accion:'listar'})}catch{CUENTAS=[]}
+ // Las cuentas tardan más (pasan por una función del servidor): se completan después, sin hacer esperar
+ cuentasFn({accion:'listar'}).then(c=>{CUENTAS=c;if(!$('v-lista').hidden)pintarLista();if(actual&&!$('v-ficha').hidden)pintarCuentas()}).catch(()=>{});
 }
 function verLista(){
  mostrar('v-lista','v-apps','v-cuenta');marcarTab('prods');pintarLista();cargarApps();
@@ -563,7 +572,7 @@ $('f-login').addEventListener('submit',async e=>{
  e.preventDefault();msg('m-login','');
  const bt=e.target.querySelector('[type=submit]');bt.classList.add('cargando');
  setTimeout(()=>bt.classList.remove('cargando'),15000);
- try{guardarSes(await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('pass').value}));$('pass').value='';bt.classList.remove('cargando');inicio()}
+ try{guardarSes(await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('pass').value}));$('pass').value='';await inicio();bt.classList.remove('cargando')}
  catch(err){bt.classList.remove('cargando');msg('m-login',err.error_code==='invalid_credentials'||err.error==='invalid_grant'?'Mail o contraseña incorrectos.':'No se pudo entrar. Probá de nuevo.')}
 });
 document.addEventListener('click',e=>{if(e.target.closest('[data-salir]')){guardarSes(null);modoEditar(null);inicio()}});
