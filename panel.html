@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>/* El panel vive en su propia dirección (así se instala aparte de la app de clientes) */if(location.hostname.endsWith('github.io'))location.replace('https://panelseguros.felibilbo08.workers.dev/panel.html'+location.search+location.hash)</script>
+<script>/* El panel vive en su propia dirección (así se instala aparte de la app de clientes) */if(location.protocol==='https:'&&location.hostname!=='panelseguros.pages.dev')location.replace('https://panelseguros.pages.dev/panel'+location.search+location.hash)</script>
 <meta name="theme-color" content="#11161b">
 <link rel="manifest" href="panel.webmanifest">
 <link rel="apple-touch-icon" href="panel-180.png">
@@ -243,7 +243,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
 <script>
 {
 const URL_='https://pkzknqbwbltpbfknvupv.supabase.co',KEY='sb_publishable_8QFz2-CZOOX5l7Ebzhvm7w_u28BuwLa';
-const APP='https://felibilbo08.github.io/seguros/';
+const APP='https://segurosapp.pages.dev/';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -252,7 +252,7 @@ const fecha=s=>{const d=new Date(s);return `${d.getDate()} de ${MESES[d.getMonth
 const msg=(el,t,ok)=>{const m=$(el);m.textContent=t||'';m.className='msg '+(ok?'ok':'err');m.hidden=!t};
 const shield=l=>`<svg viewBox="0 0 100 100"><path d="M50 6 L85 18 V45 C85 68 70 83 50 93 C30 83 15 68 15 45 V18 Z" fill="#fff" stroke="#1b1f24" stroke-width="4.5" stroke-linejoin="round"/><text x="50" y="62" text-anchor="middle" font-family="IBM Plex Serif,Georgia,serif" font-weight="600" font-size="42" fill="#1b1f24">${esc(l)}</text><path d="M35 69 H67 L64 75 H32 Z" fill="#2a7d95"/></svg>`;
 const logoHTML=p=>p.logo?`<img src="${esc(p.logo)}" alt="">`:shield(p.letra||(p.nombre||'?').trim()[0]?.toUpperCase()||'?');
-const linkApp=id=>id==='bilbao'?APP:`${APP}?p=${encodeURIComponent(id)}`;
+const linkApp=id=>APP+encodeURIComponent(id);
 
 /* ---------- Sesión ---------- */
 let ses=null;try{ses=JSON.parse(localStorage.getItem('panel-ses'))}catch{}
@@ -372,7 +372,7 @@ async function icono(size,logoSrc,letra){
 }
 const subir=(path,blob)=>api(`/storage/v1/object/logos/${path}`,{method:'POST',body:blob,headers:{'x-upsert':'true','Content-Type':'image/png','cache-control':'3600'}});
 const publica=path=>`${URL_}/storage/v1/object/public/logos/${path}?v=${Date.now()}`;
-function slug(n){let s=norm(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'productor';let x=s,i=2;while(PRODS.some(p=>p.id===x))x=`${s}-${i++}`;return x}
+function slug(n){let s=norm(n).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||'productor';let x=s,i=2;if(['panel','index','sw','manifest','icon','badge','seguros','supabase'].includes(s))s+='-seguros',x=s;while(PRODS.some(p=>p.id===x))x=`${s}-${i++}`;return x}
 function waDigits(v){let d=v.replace(/\D/g,'');if(d.startsWith('54'))d=d.slice(2);if(d.startsWith('9'))d=d.slice(1);if(d.startsWith('0'))d=d.slice(1);return d.length>=10?'549'+d:null}
 
 $('f-ficha').addEventListener('submit',async e=>{
