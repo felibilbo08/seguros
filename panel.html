@@ -173,6 +173,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
    <div class="f"><label for="p-nombre">Nombre</label><input id="p-nombre" maxlength="60" placeholder="Ej.: Pérez Seguros" required></div>
    <div class="f"><label for="p-sub">Subtítulo</label><input id="p-sub" maxlength="40" placeholder="Seguros Generales"></div>
    <div class="f"><label for="p-wa">WhatsApp (con código de área)</label><input id="p-wa" inputmode="tel" placeholder="Ej.: 11 4992-7925" required></div>
+   <div class="f"><label for="p-fijos">Teléfonos fijos (opcional, separados por coma)</label><input id="p-fijos" inputmode="tel" placeholder="Ej.: 4738-6963, 4768-3897"></div>
    <div class="f"><label>Logo</label>
     <div class="logorow"><span class="logo" id="p-logo"></span>
      <div><label class="btn sec auto" style="margin:0;color:var(--acc)">Subir imagen<input id="p-file" type="file" accept="image/*" hidden></label>
@@ -325,7 +326,7 @@ let logoNuevo=null,sinLogo=false;
 function verFicha(p){
  actual=p;logoNuevo=null;sinLogo=false;
  $('f-titulo').textContent=p?p.nombre:'Nuevo productor';
- $('p-nombre').value=p?.nombre||'';$('p-sub').value=p?.subtitulo||'Seguros Generales';$('p-wa').value=p?.whatsapp_visible||'';
+ $('p-nombre').value=p?.nombre||'';$('p-sub').value=p?.subtitulo||'Seguros Generales';$('p-wa').value=p?.whatsapp_visible||'';$('p-fijos').value=(p?.fijos||[]).join(', ');
  pintarLogo();pintarCias(p?.companias||CIAS.map(c=>c.nombre));
  msg('m-ficha','');msg('m-cuenta','');$('a-cred').hidden=true;$('f-cuenta').reset();
  $('ficha-extra').hidden=!p;
@@ -382,7 +383,7 @@ $('f-ficha').addEventListener('submit',async e=>{
  $('b-guardar').disabled=true;
  try{
   const id=actual?.id||slug(nombre);
-  const d={nombre,subtitulo:$('p-sub').value.trim()||'Seguros Generales',whatsapp:wa,whatsapp_visible:$('p-wa').value.trim(),
+  const d={nombre,subtitulo:$('p-sub').value.trim()||'Seguros Generales',whatsapp:wa,whatsapp_visible:$('p-wa').value.trim(),fijos:$('p-fijos').value.split(/[,;\/]/).map(t=>t.trim()).filter(t=>/\d{6}/.test(t.replace(/\D/g,''))).slice(0,4),
    letra:nombre[0].toUpperCase(),companias:[...$('p-cias').querySelectorAll('input:checked')].map(i=>i.value)};
   if(logoNuevo){await subir(`${id}/logo.png`,logoNuevo);d.logo=publica(`${id}/logo.png`)}
   else if(sinLogo)d.logo=null;
