@@ -64,6 +64,27 @@ input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .num b{display:block;font:500 34px/1 var(--serif)}
 .num span{display:block;margin-top:6px;font-size:13px;color:var(--mute);line-height:1.3}
 .num.dest{grid-column:1/-1;display:flex;align-items:baseline;gap:12px}.num.dest b{font-size:44px}
+/* Gráficos de estadísticas */
+.ssel{width:100%;margin:0 0 14px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--soft);color:var(--ink);font:600 15px var(--sans)}
+.chart{margin-top:12px;padding:18px 20px 16px;border:1px solid var(--line);border-radius:24px;background:var(--soft)}
+.chart h3{margin:0 0 14px;font:500 20px/1.25 var(--serif)}
+.chart h3 small{display:block;margin-top:2px;font:500 13px var(--sans);color:var(--mute)}
+.cols{position:relative;display:flex;align-items:flex-end;gap:2px;height:160px;padding-top:18px;border-bottom:1px solid var(--line)}
+.cols .max{position:absolute;left:0;right:0;top:18px;border-top:1px dashed var(--line)}
+.cols .maxl{position:absolute;left:0;top:0;font-size:11px;color:var(--mute)}
+.col{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;outline:none}
+.col i{display:block;width:100%;background:var(--acc);border-radius:4px 4px 0 0}
+.col:hover i,.col:focus-visible i{opacity:.7}
+.axis{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--mute)}
+.donas{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.dona .c{position:relative;width:128px;height:128px;margin:0 auto}
+.dona svg{display:block;width:128px;height:128px;transform:rotate(-90deg)}
+.dona .c b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 28px var(--serif)}
+.dona p{margin:8px 0 0;font-size:13px;color:var(--mute);line-height:1.35}.dona p em{font-style:normal;color:var(--ink);font-weight:700}
+.hb{display:grid;grid-template-columns:minmax(96px,40%) 1fr minmax(3ch,auto);align-items:center;gap:10px;padding:6px 0;font-size:14px;outline:none}
+.hb span{color:var(--lab);line-height:1.25}.hb b{text-align:right}
+.hb div{height:12px;border-radius:0 4px 4px 0;background:var(--bg)}.hb i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--acc)}
+#tip{position:fixed;z-index:50;display:none;pointer-events:none;padding:6px 10px;border-radius:10px;background:var(--ink);color:var(--bg);font:600 13px var(--sans);white-space:nowrap;transform:translate(-50%,calc(-100% - 8px))}
 .sprod{padding:14px 0;border-bottom:1px solid var(--line)}.sprod:last-child{border-bottom:0}
 .sprod b{font:500 19px/1.25 var(--serif)}
 .sprod p{margin:6px 0 0;font-size:13px;color:var(--mute);line-height:1.6}
@@ -154,6 +175,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stro
   <div class="tabs" role="group"><button type="button" data-tab="prods">Productores</button><button type="button" data-tab="stats">Estadísticas</button><button type="button" data-tab="todos">Novedad para todos</button><button type="button" data-tab="msj">Mensaje a productores</button></div>
   <h2>Uso de las apps</h2>
   <div class="seg" role="group" id="periodo"><button type="button" data-dias="7">7 días</button><button type="button" data-dias="30">30 días</button><button type="button" data-dias="">Desde el inicio</button></div>
+  <select id="sprod-sel" class="ssel" aria-label="Productor"><option value="">Todos los productores</option></select>
+  <div id="tip" role="status"></div>
   <div id="stats"><p class="note">Cargando…</p></div>
   <p class="note">Se cuenta desde el 27/12/2026. "Personas" son celulares distintos; no se guarda quién es cada uno. "Avisos activados" es el total de hoy.</p>
  </section>
@@ -376,28 +399,59 @@ async function cargarApps(){
  }catch(e){if(!e.sin)$('papps').innerHTML='<p class="note" style="margin:0">No se pudieron cargar las apps.</p>'}
 }
 // Estadísticas (solo administrador)
-let DIAS='30';
+let DIAS='30',SPROD='';
+const fdia=d=>d.getDate()+'/'+(d.getMonth()+1),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function grafDias(dd){
+ const m=new Map(dd.map(x=>[x.dia,x])),hoy=new Date();hoy.setHours(12,0,0,0);
+ let ini=new Date(hoy);
+ if(DIAS)ini.setDate(ini.getDate()-(+DIAS-1));else if(dd.length)ini=new Date(dd[0].dia+'T12:00:00');
+ let p=[];
+ for(let d=new Date(ini);d<=hoy;d.setDate(d.getDate()+1)){const x=m.get(ymd(d))||{};p.push({d:new Date(d),v:+x.personas||0,a:+x.acciones||0})}
+ let sem=false;
+ if(p.length>45){sem=true;const q=[];for(let i=0;i<p.length;i+=7){const c=p.slice(i,i+7);q.push({d:c[0].d,v:c.reduce((s,x)=>s+x.v,0),a:c.reduce((s,x)=>s+x.a,0)})}p=q}
+ const mx=Math.max(1,...p.map(x=>x.v)),pl=(v,s,ps)=>v+' '+(v===1?s:ps);
+ return `<div class="chart"><h3>Personas que abrieron la app<small>${sem?'Por semana (suma de cada día)':'Día por día'}</small></h3>
+  <div class="cols"><span class="maxl">${mx}</span><span class="max"></span>${p.map(x=>`<div class="col" tabindex="0" data-tip="${sem?'Semana del ':''}${fdia(x.d)}: ${pl(x.v,'persona','personas')}${x.a?' · '+pl(x.a,'acción','acciones'):''}"><i style="height:${x.v/mx*100}%"></i></div>`).join('')}</div>
+  <div class="axis"><span>${fdia(p[0].d)}</span>${p.length>2?`<span>${fdia(p[p.length>>1].d)}</span>`:''}<span>${sem?fdia(p[p.length-1].d):'Hoy'}</span></div></div>`;
+}
+function dona(v,tot,txt){
+ const r=54,C=2*Math.PI*r,f=tot?Math.min(1,v/tot):0;
+ return `<div class="dona" tabindex="0" data-tip="${v} de ${tot} ${txt}"><div class="c"><svg viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="${r}" fill="none" stroke="var(--line)" stroke-width="16"/>${f?`<circle cx="64" cy="64" r="${r}" fill="none" stroke="var(--acc)" stroke-width="16" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}"/>`:''}</svg><b>${tot?Math.round(f*100)+'%':'–'}</b></div><p><em>${v}</em> de ${tot} ${txt}</p></div>`;
+}
+function barras(filas){
+ const mx=Math.max(1,...filas.map(x=>x[1]));
+ return filas.map(([t,v])=>`<div class="hb" tabindex="0" data-tip="${esc(t)}: ${v}"><span>${esc(t)}</span><div><i style="width:${v/mx*100}%"></i></div><b>${v}</b></div>`).join('');
+}
 async function cargarStats(){
  document.querySelectorAll('#periodo [data-dias]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dias===DIAS));
  $('stats').innerHTML='<p class="note">Cargando…</p>';
  try{
-  const l=await api('/rest/v1/rpc/estadisticas',{method:'POST',body:JSON.stringify({dias:DIAS?+DIAS:null})});
+  const dias=DIAS?+DIAS:null,post=b=>({method:'POST',body:JSON.stringify(b)});
+  const [todos,dd]=await Promise.all([api('/rest/v1/rpc/estadisticas',post({dias})),api('/rest/v1/rpc/estadisticas_dias',post({dias,prod:SPROD||null}))]);
+  $('sprod-sel').innerHTML='<option value="">Todos los productores</option>'+todos.map(x=>`<option value="${esc(x.productor)}"${x.productor===SPROD?' selected':''}>${esc(x.nombre)}</option>`).join('');
+  const l=SPROD?todos.filter(x=>x.productor===SPROD):todos;
   const T=k=>l.reduce((a,x)=>a+(+x[k]||0),0),n=v=>(+v||0).toLocaleString('es-AR');
   const box=(v,t,c='')=>`<div class="num ${c}"><b>${n(v)}</b><span>${t}</span></div>`;
+  const acc=[['Llamadas a auxilio',T('auxilio')],['Siniestros enviados',T('siniestro')],['Cotizaciones pedidas',T('cotizar')],['Consultas por WhatsApp',T('whatsapp')],['Abrieron la app de una compañía',T('app_cia')]].sort((a,b)=>b[1]-a[1]);
   $('stats').innerHTML=`<div class="nums">
    ${box(T('personas'),'personas abrieron la app','dest')}
-   ${box(T('instaladas'),'la tienen instalada')}${box(T('avisos'),'tienen los avisos activados')}
-   ${box(T('auxilio'),'llamadas a auxilio')}${box(T('siniestro'),'siniestros enviados')}
-   ${box(T('cotizar'),'cotizaciones pedidas')}${box(T('whatsapp'),'consultas por WhatsApp')}
-   ${box(T('app_cia'),'veces abrieron la app de una compañía')}${box(T('aperturas'),'aperturas en total (una por día y celular)')}
+   ${box(T('aperturas'),'aperturas en total (una por día y celular)')}${box(acc.reduce((s,x)=>s+x[1],0),'cosas que hicieron adentro de la app')}
   </div>
-  <h2>Por productor</h2><div class="card">${l.map(x=>`<div class="sprod"><b>${esc(x.nombre)}</b><p>
+  ${grafDias(dd)}
+  <div class="chart"><h3>Cómo la tienen<small>Sobre las personas que la abrieron</small></h3><div class="donas">
+   ${dona(T('instaladas'),T('personas'),'la tienen instalada')}${dona(Math.min(T('avisos'),T('personas')),T('personas'),'tienen los avisos activados')}</div></div>
+  <div class="chart"><h3>Qué hacen en la app<small>Veces que tocaron cada botón</small></h3>${barras(acc)}</div>
+  ${!SPROD&&l.length>1?`<div class="chart"><h3>Personas por productor</h3>${barras(l.map(x=>[x.nombre,+x.personas||0]).sort((a,b)=>b[1]-a[1]))}</div>`:''}
+  <h2>${SPROD?'Detalle':'Por productor'}</h2><div class="card">${l.map(x=>`<div class="sprod"><b>${esc(x.nombre)}</b><p>
    <em>${n(x.personas)}</em> personas · <em>${n(x.instaladas)}</em> con la app instalada · <em>${n(x.avisos)}</em> con avisos<br>
    <em>${n(x.auxilio)}</em> auxilio · <em>${n(x.siniestro)}</em> siniestros · <em>${n(x.cotizar)}</em> cotizaciones · <em>${n(x.whatsapp)}</em> WhatsApp</p></div>`).join('')
    ||'<p class="note" style="margin:0">Todavía no hay productores.</p>'}</div>`;
  }catch(e){if(!e.sin)$('stats').innerHTML='<p class="note">No se pudieron cargar las estadísticas.</p>'}
 }
 $('periodo').addEventListener('click',e=>{const b=e.target.closest('[data-dias]');if(!b)return;DIAS=b.dataset.dias;cargarStats()});
+$('sprod-sel').addEventListener('change',e=>{SPROD=e.target.value;cargarStats()});
+{const tip=$('tip'),ver=e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}const r=t.getBoundingClientRect();tip.textContent=t.dataset.tip;tip.style.display='block';const w=tip.offsetWidth/2+8;tip.style.left=Math.min(innerWidth-w,Math.max(w,r.left+r.width/2))+'px';tip.style.top=r.top+'px'},no=()=>tip.style.display='none';
+ $('stats').addEventListener('pointerover',ver);$('stats').addEventListener('focusin',ver);$('stats').addEventListener('pointerleave',no);$('stats').addEventListener('focusout',no);addEventListener('scroll',no,{passive:true})}
 const marcarTab=k=>document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===k));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
  if(b.dataset.tab==='prods')verLista();
